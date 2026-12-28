@@ -70,10 +70,20 @@ function connectionPlace(h: Headers) {
   }
 }
 
+/**
+ * Anything that is not the live site: the staging domain and every preview.
+ *
+ * Preview deployments carry the same Supabase keys as production, so without
+ * this a trial tap on staging would be filed with the council as a resident's
+ * answer. The request is still validated and answered as usual, which keeps
+ * every state of the feedback controls testable; it is just never stored.
+ */
+const isRehearsal = Boolean(process.env.DEPLOY_ENV) && process.env.DEPLOY_ENV !== 'production'
+
 export async function POST(request: Request) {
   const writeSecret = process.env.FEEDBACK_WRITE_SECRET
   const pepper = process.env.FEEDBACK_HASH_SECRET
-  if (!writeSecret || !pepper) {
+  if (!isRehearsal && (!writeSecret || !pepper)) {
     console.error('Feedback submission is not configured: set FEEDBACK_WRITE_SECRET and FEEDBACK_HASH_SECRET.')
     return Response.json({ error: 'We cannot receive responses right now. Your answers are saved on this device — please try again later.' }, { status: 503 })
   }
@@ -93,6 +103,10 @@ export async function POST(request: Request) {
     // Worth knowing about: it usually means a deployed basket outlived an edit
     // to lib/plan.ts, which the README warns against.
     console.warn(`Dropped ${validated.unknownIds.length} response(s) for unknown action ids.`)
+  }
+
+  if (isRehearsal || !writeSecret || !pepper) {
+    return Response.json({ ok: true, responses: validated.responses.length, revised: false })
   }
 
   const cookieStore = await cookies()
@@ -168,6 +182,8 @@ export async function POST(request: Request) {
  * something that is no longer there.
  */
 export async function DELETE() {
+  if (isRehearsal) return Response.json({ ok: true, removed: 0 })
+
   const writeSecret = process.env.FEEDBACK_WRITE_SECRET
   const pepper = process.env.FEEDBACK_HASH_SECRET
   if (!writeSecret || !pepper) {
