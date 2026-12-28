@@ -2045,8 +2045,12 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
   .goal-sea .shell > :last-child {
     margin-block-start: 5mm;
   }
+  /* The space under it is a margin rather than a padding. A margin is dropped
+     where the sheet ends; a padding has to fit on it, and for want of those ten
+     millimetres every figure in the section went over to the next page. */
   main > .reef + section {
-    padding-block-start: 5mm !important;
+    padding-block: 5mm 0 !important;
+    margin-block-end: 9mm;
   }
   /* The end of a goal is the end of a sheet. Space kept under it could only be
      printed as a blank one. */
@@ -2113,8 +2117,24 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
   #vision {
     break-inside: avoid-page;
   }
+  /* Set closer than on screen, where every line of it has to be big enough to
+     press. At that spacing its last two lines had a sheet to themselves. */
+  footer {
+    display: flow-root;
+  }
   footer > .shell {
-    padding-block: 10mm;
+    padding-block: 7mm 0;
+    margin-block-end: 7mm;
+  }
+  footer > .shell > :first-child {
+    gap: 7mm;
+  }
+  footer nav a {
+    padding-block: 0.25rem;
+  }
+  footer > .shell > :last-child {
+    margin-block-start: 7mm;
+    padding-block-start: 4mm;
   }
 
   /* The cover photograph stays. It was the first suspect when the file came to
