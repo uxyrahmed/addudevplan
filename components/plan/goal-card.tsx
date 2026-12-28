@@ -18,8 +18,17 @@ import { fill } from '@/lib/i18n/format'
  * this is the goal about their water or their school — was not on it at all.
  *
  * So the eyebrow is gone, the number is set once as a small figure paired with
- * the badge, and the tagline takes the space they were using. What is left
- * reads top to bottom as identity, name, promise, size.
+ * the badge, and what is left reads top to bottom as identity, name, size.
+ *
+ * It carries the goal page's own wash: the same slant of the goal's colour that
+ * the page opens on, faint at rest and fuller under the pointer. The card and
+ * the page it opens are one place seen twice, and the badge that flies between
+ * them now leaves a ground it recognises.
+ *
+ * On a phone it lies down. Stacked, twelve of these ran to three screens before
+ * a resident had seen what the plan covers; with the badge beside the words the
+ * twelve fit in under two. The same markup does both, and `.goal-card` in
+ * globals.css says which.
  */
 export function GoalCard({ goal, locale }: { goal: Goal; locale: Locale }) {
   const t = getDictionary(locale)
@@ -33,32 +42,23 @@ export function GoalCard({ goal, locale }: { goal: Goal; locale: Locale }) {
       href={localePath(locale, `/goals/${goal.slug}`)}
       transitionTypes={['page-forward']}
       data-reveal="up"
-      className="goal-card group relative flex scroll-mt-28 flex-col gap-4 rounded-3xl border border-hairline bg-white p-5 sm:p-6"
+      className="goal-card group scroll-mt-28 rounded-3xl border border-hairline"
       style={{ ['--goal' as string]: goal.color, ['--goal-ink' as string]: goal.textColor }}
     >
-      {/* Badge and number on one line, the number sized as a label rather than
-          as a graphic. At 42px and 14% opacity it was a watermark competing
-          with the badge for the top of the card; at label size in the goal's
-          own accessible colour it is legible, which a number identifying one
-          of twelve pages ought to be.
-
-          The badge runs at 64px on the council's own note that the goals should
+      {/* The badge runs at 64px on the council's own note that the goals should
           carry more of this page than the pillars above them. It is the only
           thing on the card that says which goal this is before the title is
-          read, so growing it is what makes the grid scannable — and the number
-          beside it stays at label size, which is what keeps the two from
-          competing again. */}
-      <div className="flex items-center gap-3">
-        <span className="goal-card__badge">
-          <GoalBadge goal={goal} size={64} />
-        </span>
-        <span
-          className="font-heading text-small tabular-nums"
-          style={{ color: goal.textColor }}
-        >
-          {fill(t.goalCard.goalNumber, { number: goal.number })}
-        </span>
-      </div>
+          read, so growing it is what makes the grid scannable, and the number
+          beside it stays at label size, which keeps the two from competing. */}
+      <span className="goal-card__badge">
+        <GoalBadge goal={goal} size={64} />
+      </span>
+      <span
+        className="goal-card__number font-heading text-small tabular-nums"
+        style={{ color: goal.textColor }}
+      >
+        {fill(t.goalCard.goalNumber, { number: goal.number })}
+      </span>
 
       {/* Title only. The goal's tagline sat under it for a while; it is the
           deck's own one-line description, but on a card that already carries a
@@ -67,19 +67,16 @@ export function GoalCard({ goal, locale }: { goal: Goal; locale: Locale }) {
           page's own hero, where there is room for it. */}
       <h3 className="goal-card__title font-heading text-title font-bold text-ink">{goal.title}</h3>
 
-      <div className="relative mt-auto flex items-center justify-between gap-3 border-t border-hairline pt-4 text-small">
+      <div className="goal-card__foot">
         {/* "Open for your input" promised the opposite of what the card opens
             onto: a goal with no strategies has no actions, and no action means
             nothing on that page to respond to. */}
-        <span className="text-mist">
+        <span className="goal-card__counts text-small text-stone">
           {goal.strategies.length
             ? fill(t.goalCard.counts, { strategies: goal.strategies.length, actions })
             : t.goalCard.noStrategies}
         </span>
-        <span
-          className="goal-card__arrow grid h-9 w-9 place-items-center rounded-full"
-          style={{ background: `${goal.color}14`, color: goal.textColor }}
-        >
+        <span className="goal-card__arrow">
           <Icon icon={ArrowRight02Icon} size={17} directional />
         </span>
       </div>

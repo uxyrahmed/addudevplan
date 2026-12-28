@@ -18,7 +18,7 @@ export function GoalGrid({ locale }: { locale: Locale }) {
       // scroll a wall of cards to see what the plan covers. Three at `lg` and
       // two at `sm`, because a quarter-width card in the standard `shell` is
       // only 288px — narrower than the same card gets on a phone.
-      className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      className="mt-10 grid gap-3 sm:mt-14 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5"
       data-reveal-stagger="0.035"
     >
       {localizedGoals(locale).map((goal) => (

@@ -96,21 +96,12 @@
     --scrollbar-w: 10px;
     color-scheme: light;
 
-    /* Cartography, for the atoll map. The deck draws Addu as warm land on a
-       cool reef; this is that pairing rebuilt out of the site's own palette.
-       Three depths — lagoon, reef flat, land — because an atoll read as a flat
-       silhouette is just a shape. Kept pale on purpose: the map sits on the
-       section tint and should read as a drawing, not as a block of colour
-       competing with the goal grid below it.
-
-       Depth decides which is bluer: the lagoon is enclosed water and the flat
-       around it is ankle-deep, so the flat is the paler of the two. The
-       council's own artwork draws it that way, and the reverse makes the atoll
-       read as an outline drawn around nothing. */
-    --lagoon: color-mix(in oklab, var(--color-sky) 26%, white);
-    --reef: color-mix(in oklab, var(--color-sky) 14%, white);
-    --land: #ece0c4;
-    --coast: #c9b58e;
+    /* The lagoon under the atoll map, shallow to deep. Kept pale on purpose:
+       the map sits on the section tint, and the water is there to hold the
+       islands together rather than to be looked at. */
+    --lagoon-1: color-mix(in oklab, var(--color-sky) 13%, white);
+    --lagoon-2: color-mix(in oklab, var(--color-sky) 22%, white);
+    --lagoon-3: color-mix(in oklab, var(--color-sky) 31%, white);
     /* The Link Road over drone imagery: the one hue lagoon, reef and land do not share. */
     --road: #ff6a13;
   }
@@ -256,6 +247,25 @@
   margin-inline: auto;
   max-width: 104rem;
   padding-inline: var(--shell-gutter);
+}
+
+/**
+ * A section opener: its heading beside the text it opens.
+ *
+ * Stacked, the pair sat in the left two-thirds of the page and left an empty
+ * third down the right. They split at 80rem, and two measurements put it there.
+ * "interconnected" is 429px wide at the size this heading runs to, so its column
+ * can never be less than 28rem; and at 1280px, with the gutters and a 4rem gap
+ * out, that leaves 640px beside it, which is 66 characters of the lead size.
+ * Any narrower and one of the two has to break its measure, so it stacks.
+ */
+@utility opener {
+  @media (width >= 80rem) {
+    display: grid;
+    grid-template-columns: minmax(28rem, 0.53fr) 1fr;
+    align-items: start;
+    column-gap: 4rem;
+  }
 }
 
 /** Small uppercase label, as used above every section in the deck. */
@@ -424,57 +434,359 @@ html[data-anim] [data-enter][data-entered] {
 
 
 /* ==========================================================================
-   Reef divider — the seam between the hero and the plan
+   Hero — the White Tern under a navy wash
+   ========================================================================== */
+
+/* The photograph is composed, not just cropped to fit.
+
+   Centred, the bird's tail sat behind the last word of the title at every
+   desktop width, and the blurred palm at the bottom of the frame showed as a
+   smudge above the reef. So the frame runs past the end edge of the hero, which
+   carries the bird clear of the type, and holds to the top of the photograph,
+   which leaves the palm outside it.
+
+   Everything here is measured from the reading edge. The Dhivehi title starts
+   on the right, so the photograph turns round with the page and the tern stays
+   on the far side of the type in both editions. */
+.hero-photo {
+  /* How wide the picture is drawn, and where that puts the bird.
+
+     The title hangs from the foot of the screen and the bird from the top, so
+     on a short window the two close on each other. The picture is therefore
+     sized against the height as well as the width, and placed by the bird
+     rather than by its own edges: the head is 57.5% of the way across the
+     photograph, and it lands at `--bird-x` whatever size it is drawn. */
+  --bird-x: 68%;
+  --frame: clamp(130%, 88svh, 206%);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(var(--bird-x) - 0.575 * var(--frame));
+  width: var(--frame);
+  aspect-ratio: 3 / 2;
+  /* Gone before the palm that rises into the bottom of the photograph. Under it
+     the navy is plain, and the title has a ground of its own. */
+  mask-image: linear-gradient(#000 66%, transparent 85%);
+  will-change: transform;
+}
+.hero-photo img {
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+[dir='rtl'] .hero-photo img {
+  transform: scaleX(-1);
+}
+
+/* The wash, in two parts.
+
+   `veil` is the navy that lies over the whole photograph, thinned out around
+   the bird: laid flat, it greyed the one white thing in the picture. `depth` is
+   the navy the type stands on. It is deepest at the foot and on the side the
+   title starts from, and gone by the time it reaches the tern. */
+.hero-veil,
+.hero-depth {
+  position: absolute;
+  inset: 0;
+}
+.hero-veil {
+  --veil-x: 50%;
+  --veil-y: 29svh;
+  background: color-mix(in oklab, var(--color-navy) 58%, transparent);
+  mask-image: radial-gradient(
+    ellipse 88% 34% at var(--veil-x) var(--veil-y),
+    rgb(0 0 0 / 0.12) 0%,
+    rgb(0 0 0 / 0.3) 45%,
+    #000 100%
+  );
+}
+.hero-depth {
+  background: linear-gradient(
+    to top,
+    var(--color-navy) 31%,
+    color-mix(in oklab, var(--color-navy) 82%, transparent) 42%,
+    color-mix(in oklab, var(--color-navy) 24%, transparent) 60%,
+    transparent 76%
+  );
+}
+
+@media (min-width: 40rem) {
+  .hero-photo {
+    --bird-x: 65%;
+    --frame: clamp(84%, 181svh, 113%);
+    aspect-ratio: auto;
+    height: 100%;
+    mask-image: none;
+  }
+  .hero-veil {
+    --veil-x: 65%;
+    --veil-y: 46%;
+    mask-image: radial-gradient(
+      ellipse 52% 56% at var(--veil-x) var(--veil-y),
+      rgb(0 0 0 / 0.1) 0%,
+      rgb(0 0 0 / 0.28) 46%,
+      #000 100%
+    );
+  }
+  [dir='rtl'] .hero-veil {
+    --veil-x: 35%;
+  }
+  .hero-depth {
+    --toward: to right;
+    background:
+      linear-gradient(
+        to top,
+        color-mix(in oklab, var(--color-navy) 96%, transparent) 5%,
+        color-mix(in oklab, var(--color-navy) 46%, transparent) 21%,
+        transparent 48%
+      ),
+      linear-gradient(
+        var(--toward),
+        color-mix(in oklab, var(--color-navy) 70%, transparent),
+        color-mix(in oklab, var(--color-navy) 46%, transparent) 30%,
+        transparent 60%
+      );
+  }
+  [dir='rtl'] .hero-depth {
+    --toward: to left;
+  }
+}
+/* Past this shape the picture stops short of the side the title starts from,
+   and its edge has to go before it gets there. */
+@media (min-width: 40rem) and (min-aspect-ratio: 8 / 5) {
+  .hero-photo {
+    mask-image: linear-gradient(to right, transparent, #000 18%);
+  }
+  [dir='rtl'] .hero-photo {
+    mask-image: linear-gradient(to left, transparent, #000 18%);
+  }
+}
+
+/* The one line on the site set larger than the scale. It is measured against
+   the screen rather than taken from the tokens because it has to break in one
+   place: after the name. The longest line is then "Development Plan", which
+   runs 8.65em, so on a phone it is set to exactly the width between the
+   gutters, down to 320px. */
+.hero-title {
+  max-width: 9em;
+  font-size: min((100vw - 2.5rem) / 8.75, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@media (min-width: 40rem) {
+  .hero-title {
+    /* Against the height as well as the width. The title is hung from the foot
+       of the screen and the bird from the top, so on a short, wide window the
+       two close on each other and it is the type that has to give. */
+    font-size: clamp(3.25rem, min(5.9vw, 11.7svh - 1.5rem), 6rem);
+  }
+}
+/* A phone on its side has room for the title and the bird, and for nothing
+   else. */
+@media (min-width: 40rem) and (max-height: 30rem) {
+  .hero-title {
+    font-size: 2.5rem;
+  }
+  .hero-dock {
+    display: none;
+  }
+}
+
+/* The tern holds its place in the air. A few pixels either way over a long
+   breath, on an element of its own so the scroll parallax outside it keeps the
+   only claim on that transform. */
+.hero-glide {
+  position: absolute;
+  inset: 0;
+  animation: tern-glide 9s ease-in-out infinite alternate;
+}
+@keyframes tern-glide {
+  from {
+    transform: translate3d(0, -0.6%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(0, 0.9%, 0) scale(1.02);
+  }
+}
+
+/* ==========================================================================
+   Reef divider — where water meets land
    ========================================================================== */
 
 .reef {
+  --reef-depth: 4.5rem;
   position: relative;
   z-index: 1;
-  margin-top: -5rem;
-  height: 5rem;
+  height: var(--reef-depth);
+  /* A pixel into the section below as well as the whole way into the one above:
+     the two edges land on fractions of a pixel, and the ground behind them
+     showed through the join as a hairline. */
+  margin-block: calc(var(--reef-depth) * -1) -1px;
   overflow: hidden;
   pointer-events: none;
 }
-.reef-svg {
-  display: block;
-  /* One crest is 360 units wide. With `preserveAspectRatio="none"` a phone
-     squeezes all four of them into 390px, which reads as a zigzag rather than
-     a swell. Below 1440px the wave holds its natural width instead and `.reef`
-     clips the overhang, so a crest is ~360px on every screen. */
-  width: 100%;
-  min-width: 1440px;
-  height: 100%;
+@media (min-width: 40rem) {
+  .reef {
+    --reef-depth: 6.5rem;
+  }
 }
-.reef-layer {
-  /* The tile repeats every 720 units, so a -720 shift loops seamlessly. */
+.reef-swell {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  /* Two tiles, one of them always off the end. The floor keeps a crest at
+     roughly the width of a phone: squeezed into 390px the line reads as a
+     zigzag rather than a swell. */
+  width: max(200%, 118rem);
+  height: 100%;
+  fill: var(--reef-ground);
   animation: reef-drift linear infinite;
   will-change: transform;
 }
 .reef-back {
-  fill: color-mix(in oklab, var(--color-paper) 45%, transparent);
-  animation-duration: 26s;
-  transform: translate3d(0, 14px, 0);
+  opacity: 0.34;
+  animation-duration: 58s;
 }
 .reef-mid {
-  fill: color-mix(in oklab, var(--color-paper) 72%, transparent);
-  animation-duration: 18s;
+  opacity: 0.58;
+  animation-duration: 42s;
   animation-direction: reverse;
-  transform: translate3d(0, 7px, 0);
 }
 .reef-front {
-  fill: var(--color-paper);
-  animation-duration: 12s;
+  animation-duration: 30s;
 }
-
 @keyframes reef-drift {
   to {
-    translate: -720px 0;
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reef-layer {
+  .reef-swell,
+  .hero-glide {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   Atoll — the island list and the map beside it
+   ========================================================================== */
+
+/* Point at a name and its marker answers. The markers' own groups carry the
+   transform GSAP leaves on them, so this one goes on the disc inside. */
+.atoll [data-marker] {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.4s var(--ease-out-expo);
+}
+@media (hover: hover) and (pointer: fine) {
+  .atoll [data-island] {
+    transition: color 0.2s ease-out;
+  }
+  .atoll [data-island]:hover {
+    color: var(--color-navy);
+  }
+  .atoll:has([data-island='1']:hover) [data-marker='1'],
+  .atoll:has([data-island='2']:hover) [data-marker='2'],
+  .atoll:has([data-island='3']:hover) [data-marker='3'],
+  .atoll:has([data-island='4']:hover) [data-marker='4'] {
+    transform: scale(1.7);
+  }
+}
+
+/* ==========================================================================
+   Vision — deep water between two reef lines
+   ========================================================================== */
+
+.vision-atoll {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 46%;
+  inset-inline-end: -11rem;
+  width: 46rem;
+  max-width: none;
+  fill: color-mix(in oklab, var(--color-navy-deep) 74%, var(--color-navy));
+  translate: 0 -50%;
+}
+@media (min-width: 64rem) {
+  .vision-atoll {
+    inset-inline-end: 0;
+    width: min(56rem, 64vw);
+  }
+}
+/* The number the whole section lands on, and the largest thing on the page. */
+.vision-figure {
+  font-size: clamp(4.25rem, 10.5vw, 8.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+
+/* ==========================================================================
+   Pillars — five nodes on one line
+   ========================================================================== */
+
+/* The settlement timeline's own device, a line with a dot where each thing
+   happens, used here to say the one word the heading turns on. Five short rules
+   with a gap after each said "five". One rule through all of them says
+   "interconnected", and costs no more attention than the five did. */
+.pillar-rail {
+  --pillar-line: color-mix(in oklab, var(--color-navy) 32%, white);
+  position: relative;
+}
+.pillar-rail__set {
+  display: grid;
+  row-gap: 1.75rem;
+}
+.pillar {
+  position: relative;
+  padding-inline-start: 2.25rem;
+}
+.pillar::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.375rem;
+  inset-inline-start: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 999px;
+  background: var(--pillar);
+}
+/* Down the side of a phone each pillar draws the line to the next one, so it
+   stops at the last. */
+.pillar:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block: 0.8125rem -2.5625rem;
+  inset-inline-start: calc(0.4375rem - 0.5px);
+  width: 1px;
+  background: var(--pillar-line);
+}
+.pillar-rail__line {
+  display: none;
+}
+/* Across a wide page it is one line, the width of the section. */
+@media (min-width: 64rem) {
+  .pillar-rail__line {
+    position: absolute;
+    display: block;
+    inset-block-start: 0.4375rem;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--pillar-line);
+  }
+  .pillar-rail__set {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+  .pillar {
+    padding-block-start: 2.5rem;
+    padding-inline-start: 0;
+  }
+  .pillar::before {
+    inset-block-start: 0;
+  }
+  .pillar:not(:last-child)::after {
+    content: none;
   }
 }
 
@@ -543,42 +855,163 @@ html[data-anim] [data-enter][data-entered] {
 }
 
 /* ==========================================================================
-   Goal card hover
+   Goal dock — the twelve badges as a way straight into any goal
+   ========================================================================== */
 
-   Editorial rather than playful: a rule sweeps under the goal title in that
-   goal's own colour, the card lifts a little on a colour-tinted shadow, and the
-   arrow fills and travels. No rotation, no wash wiping across the card — this
-   is a link into a government document, and the underline is the one gesture
-   that says so.
+.goal-dock {
+  position: relative;
+}
+.goal-dock__set {
+  display: grid;
+  grid-template-columns: repeat(var(--dock-columns, 6), max-content);
+  gap: 0.625rem;
+}
+.goal-dock__goal {
+  display: block;
+  border-radius: 12px;
+}
+.goal-dock__badge {
+  display: block;
+  transition: transform 0.4s var(--ease-out-expo);
+}
+/* One line shared by the set, so a name never lands on a neighbouring badge.
+   Always in the document: this is the link's text, and what it is announced as. */
+.goal-dock__name {
+  position: absolute;
+  inset-block-end: calc(100% + 0.75rem);
+  inset-inline-end: 0;
+  white-space: nowrap;
+  font-family: var(--font-heading);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease-out;
+}
+.goal-dock__goal:focus-visible .goal-dock__name {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .goal-dock__goal:hover .goal-dock__name {
+    opacity: 1;
+  }
+  .goal-dock__goal:hover .goal-dock__badge {
+    transform: translateY(-4px);
+  }
+}
+
+/* ==========================================================================
+   Goal card
+
+   Two shapes from one piece of markup: lying down on a phone, standing from
+   `sm` up.
+
+   On hover, editorial rather than playful: the goal's own wash deepens where it
+   already lies, the title takes the goal's colour, the card lifts a little on a
+   colour-tinted shadow, and the arrow fills and travels. No rotation and
+   nothing wiping across the card — this is a link into a government document.
 
    Hover is gated on a fine pointer so a tap on a phone cannot leave a card
    stuck in its hover state.
    ========================================================================== */
 
+/* Registered so it can be eased: a custom property inside a gradient is only a
+   string to the browser until it is told the string is a percentage. */
+@property --wash {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 7%;
+}
+
 .goal-card {
+  --wash: 7%;
+  position: relative;
+  display: grid;
+  grid-template:
+    'badge number arrow' auto
+    'badge title  arrow' auto
+    'badge counts arrow' auto / auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.875rem 1rem;
+  background: linear-gradient(
+    168deg,
+    color-mix(in oklab, var(--goal) var(--wash), white),
+    white 64%
+  );
   transition:
+    --wash 0.4s var(--ease-out-expo),
     transform 0.4s var(--ease-out-expo),
     box-shadow 0.4s var(--ease-out-expo),
-    border-color 0.4s var(--ease-out-expo),
-    background-color 0.4s var(--ease-out-expo);
+    border-color 0.4s var(--ease-out-expo);
 }
-/* `.goal-card__number` is gone with the ghost numeral it faded — the card now
-   states the goal number once, at label size, in the goal's own colour. */
+.goal-card__badge {
+  grid-area: badge;
+}
+.goal-card__number {
+  grid-area: number;
+}
+.goal-card__title {
+  grid-area: title;
+  transition: color 0.4s var(--ease-out-expo);
+}
+/* Lying down, the count and the arrow are cells of the card itself. */
+.goal-card__foot {
+  display: contents;
+}
+.goal-card__counts {
+  grid-area: counts;
+}
+.goal-card__arrow {
+  grid-area: arrow;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--goal) 12%, white);
+  color: var(--goal-ink);
+}
+/* `.goal-card__number` lost its ghost numeral long ago: the card states the
+   goal number once, at label size, in the goal's own colour. */
 .goal-card__badge,
 .goal-card__arrow {
   transition: all 0.4s var(--ease-out-expo);
 }
 
-.goal-card__title {
-  transition: color 0.4s var(--ease-out-expo);
+@media (min-width: 40rem) {
+  .goal-card {
+    grid-template:
+      'badge number' auto
+      'title title' 1fr
+      'foot  foot' auto / auto minmax(0, 1fr);
+    align-content: stretch;
+    row-gap: 1.125rem;
+    column-gap: 0.875rem;
+    padding: 1.375rem 1.5rem 1.25rem;
+  }
+  .goal-card__title {
+    align-self: start;
+  }
+  .goal-card__foot {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-block-start: 1px solid var(--color-hairline);
+    padding-block-start: 1rem;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
   .goal-card:hover {
-    transform: translateY(-3px);
-    background-color: color-mix(in oklab, var(--goal) 5%, white);
-    border-color: color-mix(in oklab, var(--goal) 30%, var(--color-hairline));
-    box-shadow: 0 18px 40px -26px color-mix(in oklab, var(--goal) 50%, transparent);
+    --wash: 20%;
+    transform: translateY(-4px);
+    border-color: color-mix(in oklab, var(--goal) 34%, var(--color-hairline));
+    box-shadow: 0 22px 44px -26px color-mix(in oklab, var(--goal) 58%, transparent);
   }
   .goal-card:hover .goal-card__title {
     color: var(--goal-ink);
@@ -594,6 +1027,9 @@ html[data-anim] [data-enter][data-entered] {
 }
 
 /* Keyboard users get the same feedback the pointer gets. */
+.goal-card:focus-visible {
+  --wash: 20%;
+}
 .goal-card:focus-visible .goal-card__title {
   color: var(--goal-ink);
 }
@@ -950,6 +1386,11 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
 :lang(dv) .font-display,
 :lang(dv) .font-heading {
   font-weight: 700;
+}
+
+/* The hero title sets its own size, so it is outside the leading tokens above. */
+:lang(dv) .hero-title {
+  line-height: 1.5;
 }
 
 /* The negative tracking has to go: it is set in English to close up

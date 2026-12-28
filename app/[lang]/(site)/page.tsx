@@ -11,6 +11,7 @@ import { PopulationRegister } from '@/components/home/population-gap'
 import { Vision } from '@/components/home/vision'
 import { PlanComment } from '@/components/feedback/plan-comment'
 import { SplitHeading } from '@/components/motion/split-heading'
+import { GoalDock } from '@/components/plan/goal-dock'
 import { GoalGrid } from '@/components/plan/goal-grid'
 import { ViewTransition } from '@/components/motion/view-transition'
 import { PILLAR_GLYPHS } from '@/lib/pillar-glyphs'
@@ -43,79 +44,42 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       exit={{ 'page-forward': 'page-forward', 'page-back': 'page-back', default: 'none' }}
       default="none"
     >
-      <Hero />
+      <Hero>
+        <GoalDock locale={lang} label={t.home.goalsTitle} />
+      </Hero>
       <ReefDivider />
 
       {/* ---------------------------------------- Addu is at a turning point */}
       <section id="turning-point" className="scroll-mt-24 py-20 sm:py-32">
         <div className="shell">
-          {/* Heading beside the lede once there is width for it, rather than
-              above it. Stacked, the pair sat in the left two-thirds of a
-              1,472px container and left 554px of nothing down the right — worst
-              here, where the lede runs 544px tall. Every section opener on the
-              page splits the same way, so the rhythm holds down the page.
+          {/* `opener`: heading beside the text it opens, from `xl` up. See the
+              utility in globals.css for the measure it is built on.
 
-              Two numbers set the breakpoint and the ratio, and neither is a
-              round one. At the old `xl` + `0.8fr_1.2fr` the lede ran 58ch at
-              1280 and 61ch at 1600: the column, not the `max-w-[68ch]`, was
-              setting the measure, and setting it under the 65ch a paragraph
-              this long wants.
-
-              The heading column cannot simply be squeezed to pay for it.
-              "interconnected" measures 429px at the 62px this face resolves
-              to, and a column narrower than that overflows — which is what
-              rules `xl` out entirely: 1280px leaves 1088px between the
-              gutters, and no split of it gives the lede 65ch and the heading
-              its 429px at once.
-
-              So the split waits for `2xl`, where 1318px of usable width
-              divides into 862px of lede (65ch) and 457px of heading, and the
-              ratio is 0.53/1 rather than 0.8/1.2 to put the slack where the
-              reading happens. Below `2xl` the pair stacks and the lede takes
-              its full 68ch. The white space that leaves down the right at
-              1440 is ordinary editorial margin, and cheaper than a short
-              measure on the longest paragraphs on the page.
-
-              The facts moved into that column rather than sitting in a
-              full-width row beneath it. Two lines of heading against four
-              paragraphs left 450px of nothing down the left, and a void that
-              size stops reading as margin. Explicit placement, so the DOM order
-              stays heading → prose → facts and the stacked layout below `2xl`
-              is unchanged; `self-end` lands the facts on the same baseline as
-              the last line of the prose, which is what closes the hole. */}
-          {/* Both tracks sized to what they hold, and the slack put in the
-              gutter rather than inside a column.
-
-              An even split gave the left track 688px to carry a heading capped
-              at 16ch and two columns of short stat labels — width doing
-              nothing. It cannot simply be handed to the prose either: 17px type
-              at a readable measure stops at about 683px, so past that the right
-              track only grows a ragged edge. So the left track takes the 32rem
-              its stat pairs actually need, the right takes its 72ch, and the
-              200-odd pixels left over become the gutter — which keeps both
-              outer edges flush with the shell, as every other section is. */}
-          <div className="2xl:grid 2xl:grid-cols-[minmax(0,32rem)_minmax(0,72ch)] 2xl:grid-rows-[auto_1fr] 2xl:justify-between 2xl:gap-x-16">
-            <SplitHeading className="max-w-[16ch] font-display text-display-2 font-bold 2xl:col-start-1 2xl:row-start-1">
+              The facts sit in the heading's column rather than in a row under
+              the pair. Two lines of heading against four paragraphs left 450px
+              of nothing down the left, and a void that size stops reading as
+              margin. Explicit placement, so the DOM order stays heading, prose,
+              facts and the stacked layout is unchanged; `self-end` lands the
+              facts on the same baseline as the last line of the prose. */}
+          <div className="opener xl:grid-rows-[auto_1fr]">
+            <SplitHeading className="max-w-[16ch] font-display text-display-2 font-bold xl:col-start-1 xl:row-start-1">
               {turningPoint.title}
             </SplitHeading>
 
-            {/* `text-body`, not `text-lead`. Four paragraphs at 21px was a lot
-                of large type to ask anyone through, and lead size is for a
-                standfirst — this is the longest read on the page.
-
-                The column split moves with it. At 17px a 65ch measure is 620px
-                wide, so the old 0.53/1 ratio would have left 250px of nothing
-                at the end of every line; an even split gives the prose 703px,
-                which it fills at 72ch, and hands the slack to the facts below
-                the heading, where it becomes room rather than a ragged edge. */}
-            <div className="mt-8 max-w-[72ch] space-y-5 text-body text-slate 2xl:col-start-2 2xl:row-span-2 2xl:row-start-1 2xl:mt-0">
-              {turningPoint.paragraphs.map((paragraph) => (
-                <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+            {/* The first paragraph is the standfirst and is set as one. The
+                other three are the longest read on the page and stay at body
+                size: four paragraphs at lead size was a lot of large type to
+                ask anyone through. */}
+            <div className="mt-8 max-w-[70ch] space-y-5 text-body text-slate xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-2">
+              {turningPoint.paragraphs.map((paragraph, i) => (
+                <p key={paragraph.slice(0, 32)} className={i === 0 ? 'pb-1 text-lead text-ink' : ''}>
+                  {paragraph}
+                </p>
               ))}
             </div>
 
             <dl
-              className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-hairline pt-10 lg:grid-cols-4 2xl:col-start-1 2xl:row-start-2 2xl:mt-12 2xl:grid-cols-2 2xl:self-end"
+              className="mt-14 grid grid-cols-2 gap-x-6 gap-y-9 border-t border-hairline pt-9 md:grid-cols-4 xl:col-start-1 xl:row-start-2 xl:mt-12 xl:grid-cols-2 xl:self-end"
               data-reveal-stagger="0.09"
             >
               {headlineFacts.map((fact) => (
@@ -126,7 +90,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                       value={fact.value}
                       className="block font-display text-display-3 font-bold text-navy tabular-nums"
                     />
-                    <span className="mt-1.5 block text-small text-stone">{fact.label}</span>
+                    <span className="mt-1.5 block text-small text-slate">{fact.label}</span>
                   </dd>
                 </div>
               ))}
@@ -136,16 +100,15 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       </section>
 
       {/* ------------------------------------------------ Geography & growth */}
-      <section className="bg-shell py-20 sm:py-28">
+      <section className="bg-shell pt-20 pb-44 sm:pt-28 sm:pb-60">
         <div className="shell">
-          {/* `items-center`, not start or stretch. The map is much the taller
-              column — it is a fixed-ratio drawing filling half the shell — and
-              anchoring the copy to its top left 400px of nothing under the
-              island list, which is a hole rather than margin. Stretching is no
-              better: it would only push the same gap inside the copy column.
-              Centred, the short column sits against the middle of the tall one
-              and the whitespace splits evenly above and below it. */}
-          <div className="grid gap-14 lg:grid-cols-2 lg:items-center lg:gap-20">
+          {/* The map takes the larger share. It is the one picture on the page
+              that is of the city, and at half the column it was a drawing beside
+              some text. Its names hold their size as it grows, so it fills the
+              space without raising its voice. Centred against the copy: the map
+              is much the taller, and anchoring the copy to its top left a hole
+              under the island list. */}
+          <div className="atoll grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16 xl:gap-20">
             <div>
               <SplitHeading className="font-display text-display-3 font-bold">
                 {t.home.geographyTitle}
@@ -158,17 +121,20 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               {/* Two columns, so four islands are two rows. Numbered to match
                   the map beside it, which is what carries the key at the widths
                   where the map drops its own names. */}
-              <div className="mt-6">
-                <p className="text-small text-ink">{t.home.islandsLabel}</p>
-                <ul className="mt-2.5 grid grid-cols-2 gap-x-8">
+              <div className="mt-8">
+                <p className="font-heading text-body text-ink">{t.home.islandsLabel}</p>
+                <ul className="mt-3 grid grid-cols-2 gap-x-8">
                   {islands.map((island, i) => (
                     <li
                       key={island}
-                      className="flex items-center gap-2.5 border-t border-hairline py-1.5 text-small text-stone"
+                      // Pointing at a name here finds its marker on the map:
+                      // `.atoll` in globals.css ties the two together.
+                      data-island={i + 1}
+                      className="flex items-center gap-3 border-t border-hairline py-2.5 text-small text-slate"
                     >
                       <span
                         aria-hidden
-                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-navy text-[9px] font-bold text-white"
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white"
                       >
                         {i + 1}
                       </span>
@@ -179,13 +145,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               </div>
             </div>
 
-            {/* Capped, and centred in what is left. The drawing's island names
-                are sized for the ~530px the comment in atoll-map.tsx assumes;
-                given the full half-shell it renders at 675 and everything on it
-                — labels, markers, road — comes up a fifth larger than drawn
-                for, which is most of why the section shouted. At its intended
-                size it also stops towering over the copy beside it. */}
-            <div data-reveal="fade" className="mx-auto w-full max-w-[34rem]">
+            <div data-reveal="fade" className="w-full">
               <AtollMap islands={islands} gan={gan} />
             </div>
           </div>
@@ -213,9 +173,9 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                 to get. The qualifier used to sit under the number while the
                 right-hand column held two lines and 230px of nothing; split
                 this way the columns come out level. */}
-            <div className="grid gap-x-20 gap-y-8 lg:grid-cols-2 lg:items-start">
+            <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start xl:gap-x-20">
               <PopulationRegister locale={lang} />
-              <div className="max-w-[46ch]">
+              <div className="max-w-[52ch] lg:pt-8">
                 {/* States where the count has got to and where the plan means
                     it to get, and stops there. It used to add that closing the
                     register-to-resident gap "is what the whole plan is for",
@@ -246,22 +206,18 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
         </div>
       </section>
 
+      <ReefDivider into="navy" />
       <Vision locale={lang} />
+      <ReefDivider />
 
       {/* ------------------------------------------------------------ Pillars */}
       <section id="pillars" className="scroll-mt-24 py-20 sm:py-32">
         <div className="shell">
-          {/* `items-start`, not `items-baseline`. Baseline-aligning a 62px
-              display heading against 17px prose drops the paragraph's first
-              line to the heading's first baseline — some 40px below the top of
-              the heading — so the two columns visibly failed to start together.
-              Tops align now, and the paragraph takes a small nudge down to sit
-              on the heading's cap rather than its line box. */}
-          <div className="2xl:grid 2xl:grid-cols-[0.53fr_1fr] 2xl:items-start 2xl:gap-x-16">
+          <div className="opener">
             <SplitHeading className="max-w-[18ch] font-display text-display-2 font-bold">
               {pillarsIntro.title}
             </SplitHeading>
-            <p className="mt-8 max-w-[68ch] text-lead text-slate 2xl:mt-2.5">{pillarsIntro.body}</p>
+            <p className="mt-8 max-w-[68ch] text-lead text-slate xl:mt-2">{pillarsIntro.body}</p>
           </div>
 
           {/* Five quiet entries on a rule, not five colour plates.
@@ -277,41 +233,41 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               deck's own phrase, and the glyph. The colour moves off the ground
               and onto the mark and the numeral, which is enough to keep the
               five told apart and costs nothing in prominence. Every
-              `textColor` clears 4.5:1 on white, so the contrast note the old
-              treatment needed — white over a plate, lifted where a stroke ran
-              behind a letter — no longer applies to anything here.
+              `textColor` clears 4.5:1 on white.
 
-              The border-and-rule pattern is the initiatives list further down
-              the page, which is the other supporting row on this page. */}
-          <ul
-            className="mt-12 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
-            data-reveal-stagger="0.05"
-          >
-            {pillars.map((pillar, i) => (
-              <li key={pillar.id} data-reveal="up" className="border-t border-hairline pt-5">
-                <div className="flex items-center gap-2.5" style={{ color: pillar.textColor }}>
-                  <Icon icon={PILLAR_GLYPHS[pillar.id]} size={22} weight={1.5} />
-                  {/* Ornamental: it numbers the five for the eye, and the
-                      heading below is what actually gets read out. */}
-                  <span aria-hidden className="font-heading text-micro tabular-nums">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                </div>
-                {/* No width cap. The grid column is the measure already, and a
-                    15ch one broke "Modern smart infrastructure" across two
-                    lines in a single-column phone layout with the rest of the
-                    screen empty beside it. */}
-                <h3 className="mt-2.5 font-heading text-small text-ink">{pillar.phrase}</h3>
-              </li>
-            ))}
-          </ul>
+              They hang on one line, with a node for each: see `.pillar-rail`. */}
+          <div className="pillar-rail mt-14 sm:mt-16" data-reveal-stagger="0.07">
+            <span aria-hidden data-reveal="draw" className="pillar-rail__line" />
+            <ul className="pillar-rail__set">
+              {pillars.map((pillar, i) => (
+                <li
+                  key={pillar.id}
+                  data-reveal="fade"
+                  className="pillar"
+                  style={{ ['--pillar' as string]: pillar.color }}
+                >
+                  <div className="flex items-center gap-2.5" style={{ color: pillar.textColor }}>
+                    <Icon icon={PILLAR_GLYPHS[pillar.id]} size={26} weight={1.5} />
+                    {/* Ornamental: it numbers the five for the eye, and the
+                        heading below is what actually gets read out. */}
+                    <span aria-hidden className="font-heading text-small tabular-nums">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 font-heading text-body leading-snug text-ink lg:max-w-[20ch]">
+                    {pillar.phrase}
+                  </h3>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
       {/* -------------------------------------------------------------- Goals */}
       <section id="goals" className="scroll-mt-24 bg-shell py-20 sm:py-32">
         <div className="shell">
-          <div className="2xl:grid 2xl:grid-cols-[0.53fr_1fr] 2xl:items-start 2xl:gap-x-16">
+          <div className="opener">
             <SplitHeading className="font-display text-display-2">{t.home.goalsTitle}</SplitHeading>
             {/* The draft's own sentence used to name a count of pillars —
                 "four" — that its pillars slide, two sections up, contradicted
@@ -328,7 +284,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                 caught up with its own rename, so carrying it verbatim would
                 have the page calling the same thing two names within one
                 scroll. */}
-            <p className="mt-5 max-w-[68ch] text-lead text-slate 2xl:mt-2.5">{t.home.goalsBody}</p>
+            <p className="mt-5 max-w-[68ch] text-lead text-slate xl:mt-2">{t.home.goalsBody}</p>
           </div>
 
           <GoalGrid locale={lang} />
@@ -338,34 +294,39 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       {/* -------------------------------------------------------- Initiatives */}
       <section id="initiatives" className="scroll-mt-24 py-20 sm:py-32">
         <div className="shell">
-          <div className="2xl:grid 2xl:grid-cols-[0.53fr_1fr] 2xl:items-start 2xl:gap-x-16">
-            <SplitHeading className="max-w-[16ch] font-display text-display-2 font-bold">
-              {initiativesIntro.title}
-            </SplitHeading>
-            <p className="mt-6 max-w-[68ch] text-lead text-slate 2xl:mt-2.5">
-              {initiativesIntro.body}
-            </p>
-          </div>
+          {/* The heading is the first cell, not a row of its own. Eleven items
+              never fill a grid of two or three: they left a hole at the end of
+              the last row. The heading makes twelve, and the block closes.
 
-          {/* Three across once the container has the width for it. At two, a
-              wide viewport gave each initiative a 712px line for a 139px block
-              of text — a strip rather than a card. */}
-          <ol
-            className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 xl:grid-cols-3"
-            data-reveal-stagger="0.06"
+              `contents` on the list keeps it a list of eleven while its items
+              take their places in the same grid as the heading, which is also
+              why the stagger hangs on the wrapper: an element with no box of
+              its own never comes into view. */}
+          <div
+            className="grid gap-x-12 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-16 xl:gap-y-14"
+            data-reveal-stagger="0.05"
           >
-            {initiatives.map((item) => (
-              <li key={item.number} data-reveal="up" className="border-t border-hairline pt-6">
-                <div className="flex items-baseline gap-4">
-                  <span className="font-heading text-title text-navy tabular-nums">
-                    {item.number}
-                  </span>
-                  <h3 className="font-heading text-title text-ink">{item.title}</h3>
-                </div>
-                <p className="mt-3 text-small text-stone">{item.text}</p>
-              </li>
-            ))}
-          </ol>
+            <div>
+              <SplitHeading className="font-display text-display-2 font-bold">
+                {initiativesIntro.title}
+              </SplitHeading>
+              <p className="mt-6 max-w-[44ch] text-lead text-slate">{initiativesIntro.body}</p>
+            </div>
+
+            <ol className="contents">
+              {initiatives.map((item) => (
+                <li key={item.number} data-reveal="up" className="border-t border-hairline pt-6">
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-heading text-title text-navy tabular-nums">
+                      {item.number}
+                    </span>
+                    <h3 className="font-heading text-title text-ink">{item.title}</h3>
+                  </div>
+                  <p className="mt-3 text-small text-slate">{item.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 

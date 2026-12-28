@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon'
 import { loadGsap } from '@/lib/gsap'
 import { canAnimateRichly } from '@/lib/motion-prefs'
 import { REVEAL_OBSERVER_INIT } from '@/lib/reveal-trigger'
-import { LINK_ROAD, MARKERS } from '@/lib/atoll-geometry'
+import { LAGOON_DEPTHS, LINK_ROAD, MARKERS } from '@/lib/atoll-geometry'
 import { useLocale } from '@/components/i18n/locale-provider'
 import { fill } from '@/lib/i18n/format'
 
@@ -28,6 +28,12 @@ import { fill } from '@/lib/i18n/format'
  * On a photograph the road has to be found against turquoise lagoon, dark reef
  * edge and grey-green land at once, so it is a warm orange on a white casing —
  * the one colour none of those three share.
+ *
+ * Under the photograph lies the lagoon. The imagery stops at the reef, so on a
+ * plain ground the atoll was a ring of pieces with a hole in the middle, and a
+ * section headed "A connected atoll" was showing the opposite. Three pale
+ * depths of water fill the ring, and they give the names somewhere quiet to
+ * sit: every island is labelled on its lagoon side.
  */
 
 /**
@@ -51,10 +57,10 @@ const PHOTO = {
  * to its west, the southern three have the lagoon to their east.
  */
 const LABELS: { dx: number; dy: number; anchor: 'start' | 'end' }[] = [
-  { dx: -22, dy: 6, anchor: 'end' },
-  { dx: 24, dy: -6, anchor: 'start' },
-  { dx: 24, dy: 5, anchor: 'start' },
-  { dx: 44, dy: 8, anchor: 'start' },
+  { dx: -24, dy: 6, anchor: 'end' },
+  { dx: 28, dy: -8, anchor: 'start' },
+  { dx: 28, dy: 4, anchor: 'start' },
+  { dx: 44, dy: 4, anchor: 'start' },
 ]
 
 /** The two ends of the Link Road, the road's own first and last point. */
@@ -65,9 +71,10 @@ const ROAD_ENDS = [
 
 /**
  * Gan's airport. The badge sits where the council's GIS export marks it, on the
- * runway; the name sits in the water east of the island.
+ * runway. The name sits under the island, in open water: east of it, where it
+ * used to be, it stood against the next island along and read as that one's.
  */
-const AIRPORT = { x: 554, y: 704, r: 17, label: { x: 648, y: 686 } } as const
+const AIRPORT = { x: 554, y: 704, r: 17, label: { x: 556, y: 812 } } as const
 
 /** Bottom-left, in the one corner the imagery leaves empty. */
 const NORTH_ARROW = { x: 92, top: 682, bottom: 776 } as const
@@ -82,6 +89,15 @@ const HALO = {
   strokeLinejoin: 'round',
   paintOrder: 'stroke',
 } as const
+
+/**
+ * Names hold one size on the page, whatever size the drawing is.
+ *
+ * A figure in drawing units grows with the map, and the map runs from half the
+ * column on a tablet to most of it on a wide screen: set once, the names were
+ * right at one width and shouting at the next. These come down as it goes up.
+ */
+const NAME = 'text-[22px] lg:text-[24px] xl:text-[20px] 2xl:text-[18px]'
 
 /**
  * `islands` comes down from the page rather than out of `lib/plan.ts`: the
@@ -112,6 +128,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
           const roads = el.querySelectorAll<SVGPathElement>('[data-road]')
           const stops = el.querySelectorAll('[data-stop]')
           const ends = el.querySelectorAll('[data-end]')
+          const depths = el.querySelectorAll('[data-depth]')
           if (!roads.length) return
 
           // Set the dash only once we know we are animating, so the road is
@@ -122,8 +139,11 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
           gsap.set(roads, { strokeDasharray: len, strokeDashoffset: -len })
           gsap.set(stops, { opacity: 0, scale: 0, transformOrigin: 'center' })
           gsap.set(ends, { opacity: 0 })
+          gsap.set(depths, { opacity: 0 })
 
           const play = () => {
+            // The water first, from the shore in, then the road across it.
+            gsap.to(depths, { opacity: 1, duration: 1.4, ease: 'power2.out', stagger: 0.22 })
             gsap.to(roads, { strokeDashoffset: 0, duration: 2.1, ease: 'power2.inOut' })
             gsap.to(stops, {
               opacity: 1,
@@ -169,7 +189,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
       <div className="flex flex-1 items-center">
         <svg
           ref={ref}
-          viewBox="58 24 1000 790"
+          viewBox="58 24 1000 806"
           className="block h-auto w-full"
           // A map's coordinates are compass points rather than reading order, so
           // the drawing keeps a left-to-right base direction in both editions.
@@ -184,6 +204,10 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
           role="img"
           aria-label={fill(t.map.aria, { islands: islands.join('، ') })}
         >
+          {LAGOON_DEPTHS.map((d, i) => (
+            <path key={i} data-depth d={d} fill={`var(--lagoon-${i + 1})`} />
+          ))}
+
           <image
             href={PHOTO.href}
             transform={PHOTO.transform}
@@ -253,10 +277,9 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
             <text
               x={AIRPORT.label.x}
               y={AIRPORT.label.y}
-              dominantBaseline="central"
+              textAnchor="middle"
               fill="var(--color-ink)"
-              fontSize="25"
-              className="hidden font-heading sm:block"
+              className={`hidden font-heading sm:block ${NAME}`}
               {...HALO}
             >
               {gan}
@@ -305,6 +328,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
           {MARKERS.map(([x, y], i) => (
             <g key={islands[i]} data-stop>
               <circle
+                data-marker={i + 1}
                 cx={x}
                 cy={y}
                 r="15"
@@ -328,9 +352,8 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
             </g>
           ))}
 
-          {/* Names sized for the ~530px this renders at in the grid. Below `sm`
-              the map is too small to carry them, which is why the numbered list
-              beside it stays in the copy. */}
+          {/* Below `sm` the map is too small to carry names, which is why the
+              numbered list beside it stays in the copy. */}
           <g className="hidden font-heading sm:block">
             {MARKERS.map(([x, y], i) => (
               <text
@@ -339,7 +362,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
                 y={y + LABELS[i].dy}
                 textAnchor={LABELS[i].anchor}
                 fill="var(--color-ink)"
-                fontSize="25"
+                className={NAME}
                 {...HALO}
               >
                 {islands[i]}
