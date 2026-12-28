@@ -74,7 +74,7 @@
   --text-small: 0.9375rem;
   --text-small--line-height: 1.6;
 
-  --text-micro: 0.75rem;
+  --text-micro: 0.8125rem;
   --text-micro--line-height: 1.3;
   --text-micro--letter-spacing: 0.14em;
 
@@ -275,9 +275,9 @@
   /* 400 is all this family has; the extra tracking does the work that a bold
      weight would otherwise do at this size. */
   font-weight: 400;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-mist);
+  color: var(--color-stone);
 }
 
 /** Hairline rule that draws itself in on scroll. */
@@ -794,6 +794,30 @@ html[data-anim] [data-enter][data-entered] {
    Settlement timeline — a horizontal scroller
    ========================================================================== */
 
+/* Heading, its text and the arrows. Set side by side, the arrows take the
+   space left under the heading, right over the start of the line they move. */
+.timeline-head {
+  display: grid;
+  row-gap: 1.25rem;
+}
+.timeline-controls {
+  margin-block-start: 0.75rem;
+}
+@media (min-width: 80rem) {
+  .timeline-head {
+    grid-template: auto 1fr / minmax(0, 38rem) minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+  .timeline-head > p {
+    grid-area: 1 / 2 / span 2;
+    margin-block-start: 0.25rem;
+  }
+  .timeline-controls {
+    align-self: end;
+    margin-block-start: 0.5rem;
+  }
+}
+
 .timeline-rail {
   /* Bleed to the viewport edges so a cut-off entry signals "keep scrolling",
      while the first entry still lines up with the text column above it. */
@@ -822,16 +846,19 @@ html[data-anim] [data-enter][data-entered] {
   display: flex;
   gap: 0;
   min-width: min-content;
-  padding-top: 1.5rem;
+  /* Room for the top half of a dot, which this scroller would otherwise clip. */
+  padding-top: 0.5rem;
 }
+/* The same line and node the pillars and the strategies hang on. This is where
+   that line comes from. */
 .timeline-item {
   position: relative;
   flex: 0 0 auto;
   /* Wide enough for two or three words a line rather than one. */
   inline-size: 15rem;
-  padding-inline-end: 2rem;
-  border-block-start: 1px solid var(--color-hairline);
-  padding-block-start: 1.5rem;
+  padding-inline-end: 2.25rem;
+  border-block-start: 2px solid color-mix(in oklab, var(--color-navy) 32%, white);
+  padding-block-start: 1.75rem;
   scroll-snap-align: start;
 }
 .timeline-item:last-child {
@@ -839,10 +866,10 @@ html[data-anim] [data-enter][data-entered] {
 }
 .timeline-dot {
   position: absolute;
-  inset-block-start: 0;
+  inset-block-start: -1px;
   inset-inline-start: 0;
-  block-size: 0.5rem;
-  inline-size: 0.5rem;
+  block-size: 0.875rem;
+  inline-size: 0.875rem;
   border-radius: 999px;
   background: var(--color-navy);
   translate: 0 -50%;
@@ -851,6 +878,128 @@ html[data-anim] [data-enter][data-entered] {
 @media (min-width: 64rem) {
   .timeline-item {
     inline-size: 17rem;
+  }
+}
+
+/* ==========================================================================
+   National share — two lines that start level
+   ========================================================================== */
+
+.share-chart {
+  flex: 1;
+  display: flex;
+  /* The scale stands to the left of the plot, the names to its right and the
+     years under it, all outside its box. */
+  padding: 1.75rem 3.25rem 3rem 2.75rem;
+}
+.share-chart__plot {
+  position: relative;
+  flex: 1;
+  min-height: 17rem;
+}
+.share-chart__tick,
+.share-chart__year {
+  position: absolute;
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--color-stone);
+  font-variant-numeric: tabular-nums;
+}
+.share-chart__tick {
+  inset-inline: 0;
+  height: 1px;
+  background: var(--color-hairline);
+}
+.share-chart__tick > span {
+  position: absolute;
+  right: calc(100% + 0.75rem);
+  translate: 0 -50%;
+}
+.share-chart__year {
+  top: calc(100% + 0.75rem);
+  translate: -50% 0;
+}
+.share-chart__lines {
+  position: absolute;
+  inset: 0;
+}
+.share-chart__lines svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.share-chart__lines path {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.share-chart__point {
+  position: absolute;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: var(--color-paper);
+  translate: -50% 50%;
+}
+.share-chart__name {
+  position: absolute;
+  left: calc(100% + 0.75rem);
+  translate: 0 50%;
+  font-family: var(--font-heading);
+  font-size: var(--text-small);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The lines draw themselves in from the first year, points and names with them.
+
+   A clip and not a transform, so it cannot lean on the rules that settle every
+   other reveal for reduced motion, for print and with scripting off. It is only
+   ever set where none of those apply. */
+html[data-anim] [data-reveal='sweep'] {
+  opacity: 1;
+}
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html[data-anim] [data-reveal='sweep'] {
+    clip-path: inset(-2rem 100% -3rem -1rem);
+    transition: clip-path 1.9s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  html[data-anim] [data-reveal='sweep'][data-revealed] {
+    clip-path: inset(-2rem -5rem -3rem -1rem);
+  }
+  html[data-anim-instant] [data-reveal='sweep'],
+  html[data-anim] [data-reveal='sweep'][data-reveal-instant] {
+    transition: none;
+  }
+}
+
+/* The atoll in the deep water at the head of the background page. It stands
+   clear of the title, under it on a phone and beside it on anything wider, with
+   its southern tip under the reef. */
+.record-atoll {
+  position: absolute;
+  z-index: -1;
+  inset-block-end: -1.25rem;
+  inset-inline-end: -1rem;
+  width: 20rem;
+  max-width: none;
+  fill: color-mix(in oklab, var(--color-navy-deep) 74%, var(--color-navy));
+}
+@media (min-width: 40rem) {
+  .record-atoll {
+    inset-block-end: -3rem;
+    inset-inline-end: -4rem;
+    width: 28rem;
+  }
+}
+@media (min-width: 64rem) {
+  .record-atoll {
+    inset-inline-end: var(--shell-gutter);
+    width: min(40rem, 45vw);
   }
 }
 
@@ -924,18 +1073,11 @@ html[data-anim] [data-enter][data-entered] {
   initial-value: 7%;
 }
 
-.goal-card {
+/* The wash itself: the deck's own 168 degrees, the goal's colour in at the top
+   corner and gone by two thirds. Every card that belongs to a goal carries it,
+   from the grid on the home page to a goal's targets and its neighbours. */
+.goal-wash {
   --wash: 7%;
-  position: relative;
-  display: grid;
-  grid-template:
-    'badge number arrow' auto
-    'badge title  arrow' auto
-    'badge counts arrow' auto / auto minmax(0, 1fr) auto;
-  align-content: center;
-  align-items: center;
-  column-gap: 1rem;
-  padding: 0.875rem 1rem;
   background: linear-gradient(
     168deg,
     color-mix(in oklab, var(--goal) var(--wash), white),
@@ -946,6 +1088,19 @@ html[data-anim] [data-enter][data-entered] {
     transform 0.4s var(--ease-out-expo),
     box-shadow 0.4s var(--ease-out-expo),
     border-color 0.4s var(--ease-out-expo);
+}
+
+.goal-card {
+  position: relative;
+  display: grid;
+  grid-template:
+    'badge number arrow' auto
+    'badge title  arrow' auto
+    'badge counts arrow' auto / auto minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.875rem 1rem;
 }
 .goal-card__badge {
   grid-area: badge;
@@ -1046,6 +1201,268 @@ html[data-anim] [data-enter][data-entered] {
   }
   .goal-card:hover,
   .goal-card:hover .goal-card__badge {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Goal page — a lagoon in the goal's own colour
+   ========================================================================== */
+
+.goal-sea {
+  /* What is written on the wash. The goal's ink clears 4.5:1 on white and not
+     quite on its own colour, so it goes a step down where it has to. */
+  --goal-deep: color-mix(in oklab, var(--goal-ink) 82%, black);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    168deg,
+    color-mix(in oklab, var(--goal) 9%, white),
+    color-mix(in oklab, var(--goal) 28%, white) 92%
+  );
+}
+.goal-sea__ink {
+  color: var(--goal-deep);
+}
+.goal-sea__mark {
+  position: absolute;
+  z-index: -1;
+  inset-block-end: -13rem;
+  inset-inline-end: -1.75rem;
+  width: 14rem;
+  aspect-ratio: 1;
+  color: color-mix(in oklab, var(--goal) 38%, white);
+  animation: goal-mark-rise 1.6s var(--ease-out-expo) backwards;
+}
+@media (min-width: 40rem) {
+  .goal-sea__mark {
+    inset-block-end: -9.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .goal-sea__mark {
+    inset-block-end: -11rem;
+    width: 17.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  .goal-sea__mark {
+    inset-block-end: -11.5rem;
+    inset-inline-end: calc(var(--shell-gutter) * 0.75);
+    width: clamp(20rem, 26.5vw, 27rem);
+  }
+}
+@keyframes goal-mark-rise {
+  from {
+    transform: translateY(16%);
+    opacity: 0;
+  }
+}
+
+/* A quantity inside a target. Half as large again as its sentence, in the
+   goal's ink, on the sentence's own baseline and inside its own line height, so
+   the lines stay evenly spaced around it. */
+.goal-figure {
+  font-family: var(--font-heading);
+  font-size: 1.5em;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--goal-ink);
+}
+
+.goal-progress__mark {
+  flex: 1;
+  min-width: 0;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-hairline);
+  transition: background-color 0.5s var(--ease-out-expo);
+}
+.goal-progress__mark[data-done] {
+  background: var(--goal-ink);
+}
+
+/* The strategies.
+
+   One line runs the length of the list and every strategy is a node on it: the
+   pillars hang on the same kind of line on the home page, and so do the years on
+   the settlement timeline. */
+.goal-strategies {
+  --node: 1.5rem; /* half a disc */
+  display: grid;
+  row-gap: 3rem;
+}
+.goal-strategy {
+  position: relative;
+}
+.goal-strategy__actions {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+}
+.goal-action {
+  transition: border-color 0.2s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .goal-action:hover {
+    border-color: color-mix(in oklab, var(--goal) 45%, var(--color-hairline));
+  }
+}
+@media (min-width: 40rem) {
+  .goal-strategies {
+    --node: 1.75rem;
+    row-gap: 3.5rem;
+  }
+  .goal-strategy::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--node) calc(-3.5rem - var(--node));
+    inset-inline-start: calc(var(--node) - 1px);
+    width: 2px;
+    background: color-mix(in oklab, var(--goal) 38%, white);
+  }
+  .goal-strategy:last-child::before {
+    inset-block-end: 0;
+  }
+  .goal-strategy__head {
+    position: relative;
+  }
+  .goal-strategy__actions {
+    margin-inline-start: calc(var(--node) * 2 + 1.25rem);
+  }
+}
+/* An action and its answer on one row, once a row can hold both. The control
+   gives up its own box, so the buttons take the second column and the comment
+   opens across the full width underneath. */
+@media (min-width: 48rem) {
+  .goal-action {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 2rem;
+  }
+  .goal-action .feedback-control {
+    display: contents;
+  }
+  .goal-action .collapse-row {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64rem) {
+  .goal-strategies {
+    row-gap: 4rem;
+  }
+  .goal-strategy {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 3rem;
+  }
+  .goal-strategy::before {
+    inset-block-end: calc(-4rem - var(--node));
+  }
+  .goal-strategy__title {
+    position: sticky;
+    inset-block-start: 7.5rem;
+  }
+  .goal-strategy__actions {
+    margin: 0;
+  }
+}
+
+/* The way on from a goal. */
+.goal-turn {
+  display: grid;
+  gap: 1rem;
+}
+.goal-turn__card {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+  padding: 1.125rem;
+}
+.goal-turn__way {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-stone);
+}
+.goal-turn__title {
+  color: var(--color-ink);
+  transition: color 0.4s var(--ease-out-expo);
+}
+.goal-turn__dock {
+  --dock-columns: 6;
+  justify-self: center;
+  margin-block-start: 2.25rem;
+}
+@media (min-width: 40rem) {
+  .goal-turn {
+    grid-template: 'prev next' auto 'dock dock' auto / 1fr 1fr;
+  }
+  .goal-turn__prev {
+    grid-area: prev;
+  }
+  .goal-turn__next {
+    grid-area: next;
+    flex-direction: row-reverse;
+    text-align: end;
+  }
+  .goal-turn__next .goal-turn__way {
+    flex-direction: row-reverse;
+  }
+  .goal-turn__dock {
+    --dock-columns: 12;
+    grid-area: dock;
+  }
+}
+@media (min-width: 80rem) {
+  .goal-turn {
+    grid-template: 'prev dock next' auto / 1fr auto 1fr;
+    align-items: center;
+    column-gap: 3rem;
+  }
+  .goal-turn__dock {
+    --dock-columns: 6;
+    margin: 0;
+  }
+}
+/* On land the names are dark, and the goal being read stands still. */
+.goal-turn__dock .goal-dock__name,
+.goal-dock--ashore .goal-dock__name {
+  color: var(--color-ink);
+}
+.goal-turn__dock .goal-dock__name {
+  inset-inline: 0;
+  text-align: center;
+}
+.goal-dock__here {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .goal-turn__card:hover {
+    --wash: 20%;
+    transform: translateY(-4px);
+    border-color: color-mix(in oklab, var(--goal) 34%, var(--color-hairline));
+    box-shadow: 0 22px 44px -26px color-mix(in oklab, var(--goal) 58%, transparent);
+  }
+  .goal-turn__card:hover .goal-turn__title {
+    color: var(--goal-ink);
+  }
+}
+.goal-turn__card:focus-visible {
+  --wash: 20%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-sea__mark {
+    animation: none;
+  }
+  .goal-turn__card {
+    transition-duration: 0.01ms;
+  }
+  .goal-turn__card:hover {
     transform: none;
   }
 }

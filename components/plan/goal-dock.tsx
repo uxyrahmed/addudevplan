@@ -25,15 +25,17 @@ export function GoalDock({
   className = '',
 }: {
   locale: Locale
-  label: string
+  /** Names the set where it stands alone. Left off inside a nav that is named already. */
+  label?: string
   /** The goal being read, which is shown as a place rather than offered as a link. */
   current?: string
   className?: string
 }) {
   const t = getDictionary(locale)
+  const Frame = label ? 'nav' : 'div'
 
   return (
-    <nav aria-label={label} className={`goal-dock ${className}`}>
+    <Frame aria-label={label} className={`goal-dock ${className}`}>
       <ul className="goal-dock__set">
         {localizedGoals(locale).map((goal) => {
           const name = fill(t.goal.metaTitle, { number: goal.number, title: goal.title })
@@ -49,7 +51,7 @@ export function GoalDock({
           return (
             <li key={goal.slug}>
               {here ? (
-                <span aria-current="page" className="goal-dock__goal">
+                <span aria-current="page" className="goal-dock__goal goal-dock__here">
                   {inside}
                 </span>
               ) : (
@@ -68,6 +70,6 @@ export function GoalDock({
           )
         })}
       </ul>
-    </nav>
+    </Frame>
   )
 }

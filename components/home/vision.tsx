@@ -1,5 +1,5 @@
+import { AtollShadow } from '@/components/home/atoll-shadow'
 import { SplitHeading } from '@/components/motion/split-heading'
-import { OCEAN_EDGE } from '@/lib/atoll-geometry'
 import { TARGET_RESIDENTS, fmt } from '@/lib/plan'
 import { localizePlan } from '@/lib/plan-i18n'
 import { getDictionary } from '@/lib/i18n/dictionaries'
@@ -22,8 +22,7 @@ import type { Locale } from '@/lib/i18n/config'
  * every contrast ratio in the section a range instead of a number. The atoll
  * lies in it as a darker shape, the way it lies pale behind the title on the
  * plan's share card: the reef runs into this section and out of it again, so
- * what is between them is deep water, and this is what is under it. Darker than
- * the ground on purpose. White over it only gains contrast.
+ * what is between them is deep water, and this is what is under it.
  */
 export function Vision({ locale }: { locale: Locale }) {
   const t = getDictionary(locale)
@@ -34,18 +33,7 @@ export function Vision({ locale }: { locale: Locale }) {
       id="vision"
       className="relative isolate scroll-mt-24 overflow-hidden bg-navy pt-16 pb-40 text-white sm:pt-24 sm:pb-52"
     >
-      {/* A map does not mirror, so in the Dhivehi edition the shape changes
-          sides and keeps its own left and right. */}
-      <svg
-        aria-hidden
-        viewBox="58 24 1000 790"
-        className="vision-atoll"
-        data-reveal="fade"
-      >
-        {OCEAN_EDGE.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </svg>
+      <AtollShadow className="vision-atoll" />
 
       <div className="shell">
         {/* A rule instead of the tracked uppercase eyebrow used elsewhere —

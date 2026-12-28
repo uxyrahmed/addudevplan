@@ -86,28 +86,28 @@ export function PopulationLedger({ locale }: { locale: Locale }) {
   return (
     <div>
       <div className="flex items-baseline justify-between border-b border-hairline pb-2.5">
-        <span className="font-body text-micro tracking-[0.1em] text-mist uppercase">
+        <span className="font-body text-micro tracking-[0.1em] text-stone uppercase">
           {t.background.ledgerYear}
         </span>
-        <span className="font-body text-micro tracking-[0.1em] text-mist uppercase">
+        <span className="font-body text-micro tracking-[0.1em] text-stone uppercase">
           {t.background.ledgerLivingHere}
         </span>
       </div>
 
       <ol className="border-b border-hairline">
         {MEASURED_POPULATION.map((row) => (
-          <li key={row.year} className="border-t border-hairline py-2.5" data-reveal="up">
-            {/* Two real columns rather than `justify-between`, which left a
-                hole in the middle of every row and crowded the number against
-                the right edge. */}
-            <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-6">
-              <p className="font-heading text-title text-navy tabular-nums">{row.year}</p>
-              <p className="text-small text-ink tabular-nums sm:text-end">{fmt(row.resident)}</p>
-            </div>
-
+          <li
+            key={row.year}
+            className="grid grid-cols-[3.75rem_minmax(0,1fr)_3.5rem] items-center gap-x-4 border-t border-hairline py-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4rem]"
+            data-reveal="up"
+          >
+            {/* Year, bar and count on one line. The bar used to have a line of
+                its own under the other two, which made each row twice as tall
+                and set the figure it was measuring at the far side of a gap. */}
+            <p className="font-heading text-title text-navy tabular-nums">{row.year}</p>
             <div
               aria-hidden
-              className="relative mt-2.5 h-2"
+              className="relative h-2.5"
               style={{ ['--w' as string]: pct(row.resident) }}
             >
               <span
@@ -115,11 +115,12 @@ export function PopulationLedger({ locale }: { locale: Locale }) {
                 // `[data-reveal="measure"]` in globals.css, which flips it to
                 // the right edge when the page runs right to left. A utility
                 // class would pin it to one side in both.
-                className="absolute inset-y-0 start-0 rounded-[2px] bg-navy"
+                className="absolute inset-y-0 start-0 rounded-full bg-navy"
                 style={{ width: 'var(--w)' }}
                 data-reveal="measure"
               />
             </div>
+            <p className="text-end text-small text-ink tabular-nums">{fmt(row.resident)}</p>
           </li>
         ))}
       </ol>

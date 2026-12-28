@@ -51,7 +51,7 @@ export function GoalBadge({ goal, size = 96, hero = false, morph = true, classNa
       // In hero mode the size lives in classes so it can step per breakpoint;
       // an inline width/height would outrank them.
       className={`grid shrink-0 place-items-center text-white ${
-        hero ? 'h-24 w-24 sm:h-32 sm:w-32' : ''
+        hero ? 'h-24 w-24 sm:h-32 sm:w-32 lg:h-36 lg:w-36' : ''
       } ${className}`}
       style={{
         width: hero ? undefined : size,

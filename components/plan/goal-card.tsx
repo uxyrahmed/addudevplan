@@ -42,7 +42,7 @@ export function GoalCard({ goal, locale }: { goal: Goal; locale: Locale }) {
       href={localePath(locale, `/goals/${goal.slug}`)}
       transitionTypes={['page-forward']}
       data-reveal="up"
-      className="goal-card group scroll-mt-28 rounded-3xl border border-hairline"
+      className="goal-card goal-wash group scroll-mt-28 rounded-3xl border border-hairline"
       style={{ ['--goal' as string]: goal.color, ['--goal-ink' as string]: goal.textColor }}
     >
       {/* The badge runs at 64px on the council's own note that the goals should

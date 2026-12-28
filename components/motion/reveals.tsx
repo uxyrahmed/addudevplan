@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { splitLocale } from '@/lib/i18n/config'
 import { prefersReducedMotion } from '@/lib/motion-prefs'
 import { REVEAL_OBSERVER_INIT } from '@/lib/reveal-trigger'
 
@@ -38,10 +39,12 @@ export function Reveals() {
   // the very card they opened — replaying the reveal there fights the badge
   // morph and reads as a glitch. So restore the finished state instead, with
   // transitions off so nothing animates into a position it never left.
+  //
+  // Compared without the language: every path opens with `/en` or `/dv`.
   useBeforePaint(() => {
     const cameFrom = lastPath
-    lastPath = pathname
-    if (pathname !== '/' || !cameFrom?.startsWith('/goals/')) return
+    lastPath = splitLocale(pathname).rest
+    if (lastPath !== '/' || !cameFrom?.startsWith('/goals/')) return
     document
       .querySelectorAll<HTMLElement>('[data-reveal]:not([data-revealed])')
       .forEach((el) => {

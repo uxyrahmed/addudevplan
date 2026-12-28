@@ -37,6 +37,14 @@ const NAV = [
 const CTA = { id: 'goals', label: (t: Dictionary) => t.header.haveYourSay } as const
 
 /**
+ * The pages that open on navy, and so want the light bar from their first
+ * paint. The observer in the component says when a page has scrolled out of its
+ * dark opening; it cannot say how the page opens until it has run, and until it
+ * did, the title and the logo were navy on navy.
+ */
+const OPENS_DARK = ['/', '/background']
+
+/**
  * No mobile menu.
  *
  * The bar used to carry a hamburger opening a sheet with the three section
@@ -53,27 +61,31 @@ const CTA = { id: 'goals', label: (t: Dictionary) => t.header.haveYourSay } as c
 export function SiteHeader() {
   const pathname = usePathname()
   const { locale, t, plan, href } = useLocale()
-  const [lifted, setLifted] = useState(false)
-  /** True while the bar overlaps a full-bleed dark hero. */
-  const [overDark, setOverDark] = useState(false)
-  /** Which section the reader is currently inside, for the nav's active state. */
-  const [current, setCurrent] = useState<string | null>(null)
 
   // The route without its language. Every path on the public site now opens
-  // with `/en` or `/dv`, and the three tests below — am I on the home page, am
-  // I inside a goal, where should this anchor point — are about the page, not
-  // about which edition of it is being read.
+  // with `/en` or `/dv`, and the tests below — how does this page open, am I on
+  // the home page, am I inside a goal, where should this anchor point — are
+  // about the page, not about which edition of it is being read.
   const route = splitLocale(pathname).rest
+  const opensDark = OPENS_DARK.includes(route)
 
-  // The old page's sections go with the route change, so the highlight goes
-  // with them rather than the new page briefly inheriting it. Adjusted during
-  // render rather than in an effect — React re-runs this component before
-  // committing, so there is no second render pass.
-  const [lastPath, setLastPath] = useState(pathname)
-  if (lastPath !== pathname) {
-    setLastPath(pathname)
-    setCurrent(null)
-  }
+  const [lifted, setLifted] = useState(false)
+
+  // What the two observers below last reported, each kept with the page it was
+  // reported about. A report about another page says nothing, so the highlight
+  // goes with the sections it belongs to, and a goal opened from the first
+  // screen of the home page does not keep the white bar that screen needs on a
+  // page with nothing dark to put behind it. Read this way rather than reset
+  // during render: a reset there can be undone by an update still in the queue.
+  const [ground, setGround] = useState({ path: pathname, dark: opensDark })
+  const [reached, setReached] = useState<{ path: string; id: string | null }>({
+    path: pathname,
+    id: null,
+  })
+  /** True while the bar overlaps a full-bleed dark hero. */
+  const overDark = ground.path === pathname ? ground.dark : opensDark
+  /** Which section the reader is currently inside, for the nav's active state. */
+  const current = reached.path === pathname ? reached.id : null
 
   // Any section can opt into the light treatment with `data-dark-hero`, so the
   // header stays legible without the layout needing to know about each page.
@@ -101,10 +113,10 @@ export function SiteHeader() {
     // initial value itself — no separate setState needed here.
     const hero = document.querySelector('[data-dark-hero]')
     const observer = hero
-      ? new IntersectionObserver(([entry]) => setOverDark(entry.isIntersecting), {
-          rootMargin: '-80px 0px 0px 0px',
-          threshold: 0,
-        })
+      ? new IntersectionObserver(
+          ([entry]) => setGround({ path: pathname, dark: entry.isIntersecting }),
+          { rootMargin: '-80px 0px 0px 0px', threshold: 0 },
+        )
       : null
     observer?.observe(hero!)
 
@@ -126,24 +138,29 @@ export function SiteHeader() {
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null)
     if (!sections.length) return
+    // Watched with them, and pointed at by nothing. It is what tells the bar
+    // that a reader who went straight back to the top is not still in the
+    // section they left.
+    const opening = document.querySelector('[data-dark-hero]')
 
-    const inBand = new Set<string>()
+    const inBand = new Set<Element>()
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) inBand.add(entry.target.id)
-          else inBand.delete(entry.target.id)
+          if (entry.isIntersecting) inBand.add(entry.target)
+          else inBand.delete(entry.target)
         }
         // Earliest section in document order wins. When the band sits over a
         // stretch no nav item points at — the migration charts, the pillars —
         // nothing is cleared, so the last heading you passed stays lit rather
         // than the bar going blank mid-page.
-        const next = ids.find((id) => inBand.has(id))
-        if (next) setCurrent(next)
-        else if (window.scrollY < 200) setCurrent(null)
+        const next = sections.find((section) => inBand.has(section))
+        if (next) setReached({ path: pathname, id: next.id })
+        else if (opening && inBand.has(opening)) setReached({ path: pathname, id: null })
       },
       { rootMargin: '-88px 0px -55% 0px', threshold: 0 },
     )
+    if (opening) observer.observe(opening)
     sections.forEach((section) => observer.observe(section))
     return () => observer.disconnect()
   }, [pathname, route])
@@ -170,8 +187,9 @@ export function SiteHeader() {
         solid ? 'bg-paper shadow-[0_1px_0_0_var(--color-hairline)]' : 'bg-transparent'
       }`}
     >
-      {/* Scrim so white header content stays readable over a bright sky. */}
-      {light ? (
+      {/* Scrim so white header content stays readable over a bright sky. Only
+          the home page opens on one; on flat navy it was a smudge. */}
+      {light && route === '/' ? (
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-ink/45 to-transparent"

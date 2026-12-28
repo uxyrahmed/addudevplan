@@ -17,9 +17,19 @@ import { useLocale } from '@/components/i18n/locale-provider'
  * adds affordances, it does not replace scrolling with JavaScript.
  *
  * Children are passed in from the server component so the timeline data never
- * reaches the client bundle.
+ * reaches the client bundle. So is the heading, which is here at all only so
+ * that the arrows can stand under it, where the line starts, instead of taking a
+ * row of their own across the page.
  */
-export function TimelineRail({ children, label }: { children: ReactNode; label: string }) {
+export function TimelineRail({
+  children,
+  heading,
+  label,
+}: {
+  children: ReactNode
+  heading: ReactNode
+  label: string
+}) {
   const { t, dir } = useLocale()
   const rtl = dir === 'rtl'
   const rail = useRef<HTMLDivElement>(null)
@@ -136,36 +146,39 @@ export function TimelineRail({ children, label }: { children: ReactNode; label: 
   }
 
   const button =
-    'grid h-10 w-10 place-items-center rounded-full border border-hairline text-navy transition-colors duration-300 hover:border-navy hover:bg-navy hover:text-white disabled:cursor-default disabled:border-hairline disabled:bg-transparent disabled:text-mist/50 disabled:hover:bg-transparent'
+    'grid h-12 w-12 place-items-center rounded-full border border-hairline text-navy transition-colors duration-300 hover:border-navy hover:bg-navy hover:text-white disabled:cursor-default disabled:border-hairline disabled:bg-transparent disabled:text-mist/50 disabled:hover:bg-transparent'
 
   return (
-    <div className="mt-10">
-      {/* Named so print can drop them: they page a scroller that paper has
-          already unrolled. */}
-      <div className="timeline-controls mb-5 flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={() => page(-1)}
-          disabled={!canBack}
-          aria-label={t.timeline.scrollBack}
-          className={button}
-        >
-          <Icon icon={ArrowLeft01Icon} size={18} directional />
-        </button>
-        <button
-          type="button"
-          onClick={() => page(1)}
-          disabled={!canForward}
-          aria-label={t.timeline.scrollForward}
-          className={button}
-        >
-          <Icon icon={ArrowRight01Icon} size={18} directional />
-        </button>
+    <div>
+      <div className="timeline-head">
+        {heading}
+        {/* Named so print can drop them: they page a scroller that paper has
+            already unrolled. */}
+        <div className="timeline-controls flex gap-2">
+          <button
+            type="button"
+            onClick={() => page(-1)}
+            disabled={!canBack}
+            aria-label={t.timeline.scrollBack}
+            className={button}
+          >
+            <Icon icon={ArrowLeft01Icon} size={18} directional />
+          </button>
+          <button
+            type="button"
+            onClick={() => page(1)}
+            disabled={!canForward}
+            aria-label={t.timeline.scrollForward}
+            className={button}
+          >
+            <Icon icon={ArrowRight01Icon} size={18} directional />
+          </button>
+        </div>
       </div>
 
       <div
         ref={rail}
-        className="timeline-rail"
+        className="timeline-rail mt-9 sm:mt-11"
         tabIndex={0}
         role="group"
         aria-label={label}
