@@ -166,10 +166,17 @@ export function SiteHeader() {
       // Opaque rather than translucent-and-blurred: a backdrop-filter on a
       // fixed bar is re-filtered on every scroll frame, and at 90% white it was
       // buying almost no visible difference for that cost.
-      className={`site-header fixed inset-x-0 top-0 z-[110] transition-[background-color,box-shadow] duration-300 ${
+      className={`fixed inset-x-0 top-0 z-[110] transition-[background-color,box-shadow] duration-300 ${
         solid ? 'bg-paper shadow-[0_1px_0_0_var(--color-hairline)]' : 'bg-transparent'
       }`}
     >
+      {/* Scrim so white header content stays readable over a bright sky. */}
+      {light ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-ink/45 to-transparent"
+        />
+      ) : null}
       <div className="shell flex h-16 items-center gap-4 sm:h-20">
         <Link
           href={href('/')}
@@ -220,8 +227,8 @@ export function SiteHeader() {
               {plan.title}
             </span>
             <span
-              className={`block text-micro font-heading tracking-[0.04em] ${
-                light ? 'text-white/90' : 'text-mist'
+              className={`block text-micro font-bold tracking-[0.12em] uppercase ${
+                light ? 'text-white/70' : 'text-mist'
               }`}
             >
               {plan.period}
@@ -250,11 +257,11 @@ export function SiteHeader() {
                 // shrink and wrap "The plan" onto two lines rather than admit
                 // the bar is out of room. Better that it stays one line and the
                 // wordmark, which can truncate, absorbs the pressure.
-                className={`relative shrink-0 rounded-full px-2 py-3 font-heading text-small whitespace-nowrap transition-colors lg:px-4 ${
+                className={`relative shrink-0 rounded-full px-2 py-3 text-small font-semibold whitespace-nowrap transition-colors lg:px-4 ${
                   light
                     ? active
                       ? 'text-white'
-                      : 'text-white/90 hover:text-white'
+                      : 'text-white/75 hover:text-white'
                     : active
                       ? 'text-navy'
                       : 'text-slate hover:text-navy'
@@ -266,7 +273,7 @@ export function SiteHeader() {
                     a lot of movement for a fact you only glance at. */}
                 <span
                   aria-hidden
-                  className={`absolute bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full transition-opacity duration-300 ${
+                  className={`absolute bottom-1.5 left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full transition-opacity duration-300 ${
                     light ? 'bg-white' : 'bg-navy'
                   } ${active ? 'opacity-100' : 'opacity-0'}`}
                 />
@@ -277,7 +284,7 @@ export function SiteHeader() {
 
           <Link
             href={to(CTA.id)}
-            className={`inline-flex shrink-0 items-center rounded-full px-4 py-2.5 font-heading text-small whitespace-nowrap transition-colors lg:ms-2 lg:px-5 ${
+            className={`inline-flex shrink-0 items-center rounded-full px-3.5 py-2.5 text-small font-semibold whitespace-nowrap transition-colors lg:ms-2 lg:px-4 ${
               light
                 ? 'bg-white text-navy hover:bg-white/90'
                 : 'bg-navy text-white hover:bg-navy-deep'

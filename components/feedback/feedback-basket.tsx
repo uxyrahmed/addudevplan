@@ -100,7 +100,7 @@ export function FeedbackBasket({ goals }: { goals: GoalProgress[] }) {
                 ? t.basket.stateNotSent
                 : t.basket.stateSending,
         })}
-        className="basket-launcher fixed bottom-4 left-1/2 z-[130] flex -translate-x-1/2 items-center gap-3.5 rounded-full border border-white/35 bg-navy py-3 pe-4 ps-5 text-white shadow-[0_10px_40px_-8px_rgba(0,77,128,0.6)] transition-colors hover:bg-navy-deep sm:bottom-6"
+        className="basket-launcher fixed bottom-4 left-1/2 z-[130] flex -translate-x-1/2 items-center gap-3.5 rounded-full bg-navy py-3 pe-4 ps-5 text-white shadow-[0_10px_40px_-8px_rgba(0,77,128,0.6)] transition-colors hover:bg-navy-deep sm:bottom-6"
       >
         {/* Twelve segments, in document order, each filled by its own goal's
             progress. `aria-hidden` because the button's own label already
@@ -145,7 +145,7 @@ export function FeedbackBasket({ goals }: { goals: GoalProgress[] }) {
           </span>
         </span>
 
-        <span className="whitespace-nowrap text-small font-bold tabular-nums">
+        <span className="text-small font-bold tabular-nums">
           {count}
           <span className="font-normal text-white/60"> / {total}</span>
         </span>

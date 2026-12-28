@@ -4,7 +4,7 @@ import ArrowRight02Icon from '@hugeicons/core-free-icons/ArrowRight02Icon'
 import Comment01Icon from '@hugeicons/core-free-icons/Comment01Icon'
 import { Icon } from '@/components/ui/icon'
 import { Hero } from '@/components/home/hero'
-import { Ribbon, RibbonSeam } from '@/components/site/ribbon'
+import { ReefDivider } from '@/components/home/reef-divider'
 import { StatCounter } from '@/components/home/stat-counter'
 import { AtollMap } from '@/components/home/atoll-map'
 import { PopulationRegister } from '@/components/home/population-gap'
@@ -44,224 +44,374 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       default="none"
     >
       <Hero />
-
-      {/* -------------------------------------------------------------- Goals
-
-          First, straight under the title. They are what a resident comes to
-          answer, and they used to start about five screens down on a desktop
-          and nine on a phone. */}
-      <section id="goals" className="relative scroll-mt-16 bg-white sm:scroll-mt-20">
-        <div className="shell pt-14 pb-10 sm:pt-20 sm:pb-14">
-          <SplitHeading className="text-display-2">{t.home.goalsTitle}</SplitHeading>
-          <p className="mt-4 max-w-[58ch] text-lead text-slate">{t.home.goalsBody}</p>
-        </div>
-        <GoalGrid locale={lang} />
-      </section>
+      <ReefDivider />
 
       {/* ---------------------------------------- Addu is at a turning point */}
-      <section id="turning-point" className="seam-bottom scroll-mt-16 bg-sand pt-20 sm:pt-32">
+      <section id="turning-point" className="scroll-mt-24 py-20 sm:py-32">
         <div className="shell">
-          <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[0.8fr_1.2fr]">
-            <SplitHeading className="max-w-[12ch] text-display-2">{turningPoint.title}</SplitHeading>
-            <div className="max-w-[66ch] space-y-5 text-body text-slate [&>p:first-child]:text-lead [&>p:first-child]:text-ink">
+          {/* Heading beside the lede once there is width for it, rather than
+              above it. Stacked, the pair sat in the left two-thirds of a
+              1,472px container and left 554px of nothing down the right — worst
+              here, where the lede runs 544px tall. Every section opener on the
+              page splits the same way, so the rhythm holds down the page.
+
+              Two numbers set the breakpoint and the ratio, and neither is a
+              round one. At the old `xl` + `0.8fr_1.2fr` the lede ran 58ch at
+              1280 and 61ch at 1600: the column, not the `max-w-[68ch]`, was
+              setting the measure, and setting it under the 65ch a paragraph
+              this long wants.
+
+              The heading column cannot simply be squeezed to pay for it.
+              "interconnected" measures 429px at the 62px this face resolves
+              to, and a column narrower than that overflows — which is what
+              rules `xl` out entirely: 1280px leaves 1088px between the
+              gutters, and no split of it gives the lede 65ch and the heading
+              its 429px at once.
+
+              So the split waits for `2xl`, where 1318px of usable width
+              divides into 862px of lede (65ch) and 457px of heading, and the
+              ratio is 0.53/1 rather than 0.8/1.2 to put the slack where the
+              reading happens. Below `2xl` the pair stacks and the lede takes
+              its full 68ch. The white space that leaves down the right at
+              1440 is ordinary editorial margin, and cheaper than a short
+              measure on the longest paragraphs on the page.
+
+              The facts moved into that column rather than sitting in a
+              full-width row beneath it. Two lines of heading against four
+              paragraphs left 450px of nothing down the left, and a void that
+              size stops reading as margin. Explicit placement, so the DOM order
+              stays heading → prose → facts and the stacked layout below `2xl`
+              is unchanged; `self-end` lands the facts on the same baseline as
+              the last line of the prose, which is what closes the hole. */}
+          {/* Both tracks sized to what they hold, and the slack put in the
+              gutter rather than inside a column.
+
+              An even split gave the left track 688px to carry a heading capped
+              at 16ch and two columns of short stat labels — width doing
+              nothing. It cannot simply be handed to the prose either: 17px type
+              at a readable measure stops at about 683px, so past that the right
+              track only grows a ragged edge. So the left track takes the 32rem
+              its stat pairs actually need, the right takes its 72ch, and the
+              200-odd pixels left over become the gutter — which keeps both
+              outer edges flush with the shell, as every other section is. */}
+          <div className="2xl:grid 2xl:grid-cols-[minmax(0,32rem)_minmax(0,72ch)] 2xl:grid-rows-[auto_1fr] 2xl:justify-between 2xl:gap-x-16">
+            <SplitHeading className="max-w-[16ch] font-display text-display-2 font-bold 2xl:col-start-1 2xl:row-start-1">
+              {turningPoint.title}
+            </SplitHeading>
+
+            {/* `text-body`, not `text-lead`. Four paragraphs at 21px was a lot
+                of large type to ask anyone through, and lead size is for a
+                standfirst — this is the longest read on the page.
+
+                The column split moves with it. At 17px a 65ch measure is 620px
+                wide, so the old 0.53/1 ratio would have left 250px of nothing
+                at the end of every line; an even split gives the prose 703px,
+                which it fills at 72ch, and hands the slack to the facts below
+                the heading, where it becomes room rather than a ragged edge. */}
+            <div className="mt-8 max-w-[72ch] space-y-5 text-body text-slate 2xl:col-start-2 2xl:row-span-2 2xl:row-start-1 2xl:mt-0">
               {turningPoint.paragraphs.map((paragraph) => (
                 <p key={paragraph.slice(0, 32)}>{paragraph}</p>
               ))}
             </div>
-          </div>
 
-          <dl
-            className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 sm:mt-24 lg:grid-cols-4"
-            data-reveal-stagger="0.09"
-          >
-            {headlineFacts.map((fact) => (
-              <div key={fact.label} data-reveal="up">
-                <dt className="sr-only">{fact.label}</dt>
-                <dd>
-                  <StatCounter
-                    value={fact.value}
-                    className="block font-heading text-[clamp(2.5rem,5.6vw,5.25rem)] leading-none tracking-[-0.03em] text-navy tabular-nums rtl:leading-[1.3] rtl:tracking-normal"
-                  />
-                  <span className="mt-2 block max-w-[18ch] text-body text-ink">{fact.label}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+            <dl
+              className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-hairline pt-10 lg:grid-cols-4 2xl:col-start-1 2xl:row-start-2 2xl:mt-12 2xl:grid-cols-2 2xl:self-end"
+              data-reveal-stagger="0.09"
+            >
+              {headlineFacts.map((fact) => (
+                <div key={fact.label} data-reveal="up">
+                  <dt className="sr-only">{fact.label}</dt>
+                  <dd>
+                    <StatCounter
+                      value={fact.value}
+                      className="block font-display text-display-3 font-bold text-navy tabular-nums"
+                    />
+                    <span className="mt-1.5 block text-small text-stone">{fact.label}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 
-      <RibbonSeam above="rgb(0 77 128 / 0.32)" below="rgb(255 255 255 / 0.4)" />
-
       {/* ------------------------------------------------ Geography & growth */}
-      <section className="seam-top seam-bottom bg-navy-deep text-white">
+      <section className="bg-shell py-20 sm:py-28">
         <div className="shell">
-          <div className="grid gap-12 lg:grid-cols-[0.72fr_1.28fr] lg:items-center lg:gap-16">
+          {/* `items-center`, not start or stretch. The map is much the taller
+              column — it is a fixed-ratio drawing filling half the shell — and
+              anchoring the copy to its top left 400px of nothing under the
+              island list, which is a hole rather than margin. Stretching is no
+              better: it would only push the same gap inside the copy column.
+              Centred, the short column sits against the middle of the tall one
+              and the whitespace splits evenly above and below it. */}
+          <div className="grid gap-14 lg:grid-cols-2 lg:items-center lg:gap-20">
             <div>
-              <SplitHeading className="text-display-2 !text-white">{t.home.geographyTitle}</SplitHeading>
-              <p className="mt-5 max-w-[52ch] text-lead">{t.home.geographyBody}</p>
+              <SplitHeading className="font-display text-display-3 font-bold">
+                {t.home.geographyTitle}
+              </SplitHeading>
+              {/* The four islands are named on the map and again in the list
+                  below it, so this does not name them a third time. What is
+                  left is the only thing the section is actually arguing. */}
+              <p className="mt-6 max-w-[62ch] text-lead text-slate">{t.home.geographyBody}</p>
 
-              {/* Numbered to match the map, which drops its own names below `sm`. */}
-              <p className="mt-10 font-heading text-body text-lime">{t.home.islandsLabel}</p>
-              <ul className="mt-3 grid grid-cols-2 gap-x-8 gap-y-3">
-                {islands.map((island, i) => (
-                  <li key={island} className="flex items-center gap-3 font-heading text-body">
-                    <span
-                      aria-hidden
-                      className="grid size-7 shrink-0 place-items-center rounded-full bg-navy text-[0.875rem] leading-none text-white ring-2 ring-white"
+              {/* Two columns, so four islands are two rows. Numbered to match
+                  the map beside it, which is what carries the key at the widths
+                  where the map drops its own names. */}
+              <div className="mt-6">
+                <p className="text-small text-ink">{t.home.islandsLabel}</p>
+                <ul className="mt-2.5 grid grid-cols-2 gap-x-8">
+                  {islands.map((island, i) => (
+                    <li
+                      key={island}
+                      className="flex items-center gap-2.5 border-t border-hairline py-1.5 text-small text-stone"
                     >
-                      {i + 1}
-                    </span>
-                    {island}
-                  </li>
-                ))}
-              </ul>
+                      <span
+                        aria-hidden
+                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-navy text-[9px] font-bold text-white"
+                      >
+                        {i + 1}
+                      </span>
+                      {island}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
-            <div data-reveal="fade" className="w-full">
+            {/* Capped, and centred in what is left. The drawing's island names
+                are sized for the ~530px the comment in atoll-map.tsx assumes;
+                given the full half-shell it renders at 675 and everything on it
+                — labels, markers, road — comes up a fifth larger than drawn
+                for, which is most of why the section shouted. At its intended
+                size it also stops towering over the copy beside it. */}
+            <div data-reveal="fade" className="mx-auto w-full max-w-[34rem]">
               <AtollMap islands={islands} gan={gan} />
             </div>
           </div>
 
+          {/* Out-migration. The figure and the two counts it is drawn from —
+              the settlement timeline, the year-by-year ledger and the national
+              share chart now live on /background.
+
+              They were about a quarter of this page's height, and roughly seven
+              screens on a phone, sitting between a resident and the goals they
+              came to answer. Nothing is cut: the case is worth reading in full,
+              which is exactly why it deserves a page rather than the middle of
+              this one. */}
           <div
             id="out-migration"
-            className="mt-20 grid scroll-mt-28 gap-x-16 gap-y-10 lg:mt-28 lg:grid-cols-2 lg:items-end"
+            className="mt-16 scroll-mt-24 border-t border-hairline pt-12"
           >
-            <PopulationRegister locale={lang} />
-            <div className="max-w-[50ch]">
-              <p className="text-lead">{t.home.registerTarget}</p>
-              <Link
-                href={localePath(lang, '/background')}
-                transitionTypes={['page-forward']}
-                className="group mt-6 inline-flex min-h-12 items-center gap-3 rounded-full border border-white/70 px-6 py-2.5 font-heading text-body text-white transition-colors hover:border-white hover:bg-white hover:text-navy-deep"
-              >
-                {t.home.backgroundLink}
-                <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
-                  <Icon icon={ArrowRight02Icon} size={18} directional />
-                </span>
-              </Link>
+            {/* No heading. The figure below opens with the register set at
+                display size and finishes the sentence in words — it is already
+                the clearest statement of the section, and a small grey line
+                above it was only saying the same thing quietly first. */}
+
+            {/* Figure on the left, everything that qualifies it on the right —
+                where the resident count has got to and where the plan means it
+                to get. The qualifier used to sit under the number while the
+                right-hand column held two lines and 230px of nothing; split
+                this way the columns come out level. */}
+            <div className="grid gap-x-20 gap-y-8 lg:grid-cols-2 lg:items-start">
+              <PopulationRegister locale={lang} />
+              <div className="max-w-[46ch]">
+                {/* States where the count has got to and where the plan means
+                    it to get, and stops there. It used to add that closing the
+                    register-to-resident gap "is what the whole plan is for",
+                    which is a claim about the plan that this section's figures
+                    do not make. */}
+                <p className="text-lead text-slate">{t.home.registerTarget}</p>
+
+                {/* A control, not a text link. This is the only route to the
+                    evidence from the home page, so it is given a border and a
+                    target and reads as somewhere to go. It names what is on the
+                    other end rather than saying "read more", so the reader
+                    knows whether the trip is worth making. The counts it used
+                    to sit under — the register and the residents for 2022 — are
+                    on the other end of it now, and nowhere else on this page. */}
+                <Link
+                  href={localePath(lang, '/background')}
+                  transitionTypes={['page-forward']}
+                  className="group mt-6 inline-flex items-center gap-3 rounded-full border border-hairline bg-white px-5 py-3 text-small font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+                >
+                  {t.home.backgroundLink}
+                  <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                    <Icon icon={ArrowRight02Icon} size={16} directional />
+                  </span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <RibbonSeam above="rgb(255 255 255 / 0.4)" below="rgb(0 58 97 / 0.4)" path="b" />
-
       <Vision locale={lang} />
 
-      <RibbonSeam above="rgb(0 58 97 / 0.4)" below="rgb(0 77 128 / 0.32)" />
-
       {/* ------------------------------------------------------------ Pillars */}
-      <section id="pillars" className="seam-top scroll-mt-16 pb-20 sm:pb-32">
+      <section id="pillars" className="scroll-mt-24 py-20 sm:py-32">
         <div className="shell">
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[0.8fr_1.2fr]">
-            <SplitHeading className="max-w-[12ch] text-display-2">{pillarsIntro.title}</SplitHeading>
-            <p className="max-w-[66ch] text-body text-slate">{pillarsIntro.body}</p>
+          {/* `items-start`, not `items-baseline`. Baseline-aligning a 62px
+              display heading against 17px prose drops the paragraph's first
+              line to the heading's first baseline — some 40px below the top of
+              the heading — so the two columns visibly failed to start together.
+              Tops align now, and the paragraph takes a small nudge down to sit
+              on the heading's cap rather than its line box. */}
+          <div className="2xl:grid 2xl:grid-cols-[0.53fr_1fr] 2xl:items-start 2xl:gap-x-16">
+            <SplitHeading className="max-w-[18ch] font-display text-display-2 font-bold">
+              {pillarsIntro.title}
+            </SplitHeading>
+            <p className="mt-8 max-w-[68ch] text-lead text-slate 2xl:mt-2.5">{pillarsIntro.body}</p>
           </div>
 
-          {/* Interconnected, drawn: one ribbon runs through all five. Across on
-              a wide screen, down the side of the list on a narrow one. */}
-          <div className="relative mt-14 sm:mt-20">
-            <Ribbon
-              viewBox="0 0 1000 120"
-              gap={7}
-              color="rgb(0 77 128 / 0.45)"
-              className="absolute inset-x-0 top-0 hidden w-full overflow-visible [stroke-width:1.15] lg:block"
-              d="M-90 78 C -30 40, 40 44, 100 60 S 226 116, 236 72 S 176 30, 190 70 S 250 76, 300 60 S 426 4, 436 48 S 376 90, 390 50 S 450 44, 500 60 S 626 116, 636 72 S 576 30, 590 70 S 650 76, 700 60 S 826 4, 836 48 S 776 90, 790 50 S 850 44, 900 60 S 1030 90, 1090 40"
-            />
-            <svg
-              aria-hidden
-              viewBox="0 0 64 500"
-              preserveAspectRatio="none"
-              className="ribbon absolute inset-y-0 start-0 h-full w-16 lg:hidden"
-              stroke="rgb(0 77 128 / 0.45)"
-            >
-              {[-7, 0, 7].map((x) => (
-                <path
-                  key={x}
-                  vectorEffect="non-scaling-stroke"
-                  transform={`translate(${x} 0)`}
-                  d="M32 20 C 60 60, 4 90, 32 135 S 60 200, 32 250 S 4 320, 32 365 S 60 430, 32 480"
-                />
-              ))}
-            </svg>
-            <ul className="relative grid gap-y-8 lg:grid-cols-5">
-              {pillars.map((pillar, i) => (
-                <li
-                  key={pillar.id}
-                  className="flex items-center gap-5 lg:flex-col lg:gap-0 lg:pt-[calc((min(100vw,104rem)-2*var(--shell-gutter))*0.06-2.5rem)] lg:text-center"
-                >
-                  <span
-                    className="grid size-16 shrink-0 place-items-center rounded-full text-white lg:size-20"
-                    style={{ background: pillar.textColor }}
-                  >
-                    <Icon icon={PILLAR_GLYPHS[pillar.id]} size="50%" weight={1.4} />
+          {/* Five quiet entries on a rule, not five colour plates.
+
+              They used to be full-bleed grounds in the pillar colours, white
+              type, a 124px glyph on each — the loudest block on the page, and
+              sitting directly above the twelve goals they are meant to
+              introduce. The council's note in review was that the goals should
+              carry this page and the pillars should not compete with them, so
+              the plates are gone and the goal cards grew instead.
+
+              What survives is what the plates were carrying: the numeral, the
+              deck's own phrase, and the glyph. The colour moves off the ground
+              and onto the mark and the numeral, which is enough to keep the
+              five told apart and costs nothing in prominence. Every
+              `textColor` clears 4.5:1 on white, so the contrast note the old
+              treatment needed — white over a plate, lifted where a stroke ran
+              behind a letter — no longer applies to anything here.
+
+              The border-and-rule pattern is the initiatives list further down
+              the page, which is the other supporting row on this page. */}
+          <ul
+            className="mt-12 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+            data-reveal-stagger="0.05"
+          >
+            {pillars.map((pillar, i) => (
+              <li key={pillar.id} data-reveal="up" className="border-t border-hairline pt-5">
+                <div className="flex items-center gap-2.5" style={{ color: pillar.textColor }}>
+                  <Icon icon={PILLAR_GLYPHS[pillar.id]} size={22} weight={1.5} />
+                  {/* Ornamental: it numbers the five for the eye, and the
+                      heading below is what actually gets read out. */}
+                  <span aria-hidden className="font-heading text-micro tabular-nums">
+                    {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="lg:mt-10">
-                    <span
-                      aria-hidden
-                      className="block font-heading text-small tabular-nums"
-                      style={{ color: pillar.textColor }}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="text-title text-ink lg:mx-auto lg:max-w-[13ch]">{pillar.phrase}</h3>
-                  </span>
-                </li>
-              ))}
-            </ul>
+                </div>
+                {/* No width cap. The grid column is the measure already, and a
+                    15ch one broke "Modern smart infrastructure" across two
+                    lines in a single-column phone layout with the rest of the
+                    screen empty beside it. */}
+                <h3 className="mt-2.5 font-heading text-small text-ink">{pillar.phrase}</h3>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- Goals */}
+      <section id="goals" className="scroll-mt-24 bg-shell py-20 sm:py-32">
+        <div className="shell">
+          <div className="2xl:grid 2xl:grid-cols-[0.53fr_1fr] 2xl:items-start 2xl:gap-x-16">
+            <SplitHeading className="font-display text-display-2">{t.home.goalsTitle}</SplitHeading>
+            {/* The draft's own sentence used to name a count of pillars —
+                "four" — that its pillars slide, two sections up, contradicted
+                with five. The clause was dropped rather than arbitrated: the
+                site should not pick a side on a number the council is still
+                settling. The 16 August draft has settled it, and reads "aligned
+                with five sustainability pillars"; the clause could be restored
+                now, but the deck still does not say which goals sit under which
+                pillar, so restoring it would put a count on the page that
+                nothing below it can show.
+
+                The vision is named as the vision section names it, not as
+                "Sustainable Addu City". The draft's sentence still has not
+                caught up with its own rename, so carrying it verbatim would
+                have the page calling the same thing two names within one
+                scroll. */}
+            <p className="mt-5 max-w-[68ch] text-lead text-slate 2xl:mt-2.5">{t.home.goalsBody}</p>
           </div>
+
+          <GoalGrid locale={lang} />
         </div>
       </section>
 
       {/* -------------------------------------------------------- Initiatives */}
-      <section id="initiatives" className="seam-bottom scroll-mt-16 bg-sand pt-20 sm:pt-32">
-        {/* Twelve places for eleven initiatives: the heading takes the first,
-            so two or three across the grid always closes. */}
-        <div className="shell grid gap-x-12 gap-y-12 sm:grid-cols-2 xl:grid-cols-3 xl:gap-x-16 xl:gap-y-16">
-          <div>
-            <SplitHeading className="max-w-[12ch] text-display-2">{initiativesIntro.title}</SplitHeading>
-            <p className="mt-5 max-w-[40ch] text-lead text-slate">{initiativesIntro.body}</p>
+      <section id="initiatives" className="scroll-mt-24 py-20 sm:py-32">
+        <div className="shell">
+          <div className="2xl:grid 2xl:grid-cols-[0.53fr_1fr] 2xl:items-start 2xl:gap-x-16">
+            <SplitHeading className="max-w-[16ch] font-display text-display-2 font-bold">
+              {initiativesIntro.title}
+            </SplitHeading>
+            <p className="mt-6 max-w-[68ch] text-lead text-slate 2xl:mt-2.5">
+              {initiativesIntro.body}
+            </p>
           </div>
-          <ol className="contents">
+
+          {/* Three across once the container has the width for it. At two, a
+              wide viewport gave each initiative a 712px line for a 139px block
+              of text — a strip rather than a card. */}
+          <ol
+            className="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 xl:grid-cols-3"
+            data-reveal-stagger="0.06"
+          >
             {initiatives.map((item) => (
-              <li key={item.number} className="border-t-2 border-navy pt-5">
-                <span className="font-heading text-display-3 text-navy tabular-nums">
-                  {item.number}
-                </span>
-                <h3 className="mt-2 text-title text-ink">{item.title}</h3>
-                <p className="mt-2 max-w-[48ch] text-body text-slate">{item.text}</p>
+              <li key={item.number} data-reveal="up" className="border-t border-hairline pt-6">
+                <div className="flex items-baseline gap-4">
+                  <span className="font-heading text-title text-navy tabular-nums">
+                    {item.number}
+                  </span>
+                  <h3 className="font-heading text-title text-ink">{item.title}</h3>
+                </div>
+                <p className="mt-3 text-small text-stone">{item.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <RibbonSeam above="rgb(0 77 128 / 0.32)" below="rgb(255 255 255 / 0.4)" path="b" />
-
       {/* ----------------------------------------------------------- Feedback */}
-      <section id="feedback" className="seam-top scroll-mt-16 bg-navy pb-24 text-white sm:pb-32">
-        <div className="shell grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16">
-          <div>
-            <SplitHeading className="max-w-[12ch] text-display-2 !text-white">
-              {t.home.feedbackTitle}
-            </SplitHeading>
-            <p className="mt-5 max-w-[50ch] text-lead">
-              {fill(t.home.feedbackBody, { count: TOTAL_ACTIONS })}
-            </p>
-            <Link
-              href={localePath(lang, `/goals/${goals[0]!.slug}`)}
-              transitionTypes={['page-forward']}
-              className="group mt-8 inline-flex min-h-13 items-center gap-2.5 rounded-full bg-lime px-7 py-3 font-heading text-body text-navy-deep transition-colors hover:bg-white"
-            >
-              <Icon icon={Comment01Icon} size={20} />
-              {t.home.startWithGoalOne}
-              <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
-                <Icon icon={ArrowRight02Icon} size={20} directional />
-              </span>
-            </Link>
-          </div>
+      <section id="feedback" className="scroll-mt-24 bg-sand py-20 sm:py-32">
+        <div className="shell">
+          {/* Two ways in, side by side once there is width for them.
 
-          <PlanComment />
+              The left column is the plan's own invitation — read a goal, answer
+              its actions — and it used to be the only one. That suited the site
+              exactly as far as a reader who wanted to answer an action; a reader
+              who wanted to answer the plan had to pick an action to say it
+              under. The box on the right is for them, and it belongs here rather
+              than in a thirteenth goal page: this is the block a reader who has
+              finished the page arrives at with something to say.
+
+              It sits beside the invitation, not below it, so neither reads as
+              the afterthought. The left column keeps its 54ch measure; the
+              slack goes to the box.
+
+              The lede here used to end "Nothing is sent until you have reviewed
+              them", which stopped being true when the basket started sending
+              itself — and it would have been read as covering this box too. */}
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16">
+            <div className="max-w-[54ch]">
+              <SplitHeading className="max-w-[18ch] font-display text-display-2 font-bold">
+                {t.home.feedbackTitle}
+              </SplitHeading>
+              <p className="mt-7 text-lead text-slate">
+                {fill(t.home.feedbackBody, { count: TOTAL_ACTIONS })}
+              </p>
+              <Link
+                href={localePath(lang, `/goals/${goals[0]!.slug}`)}
+                transitionTypes={['page-forward']}
+                className="group mt-9 inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3.5 font-heading text-small text-white transition-colors hover:bg-navy-deep"
+              >
+                <Icon icon={Comment01Icon} size={17} />
+                {t.home.startWithGoalOne}
+                <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                  <Icon icon={ArrowRight02Icon} size={17} directional />
+                </span>
+              </Link>
+            </div>
+
+            <PlanComment />
+          </div>
         </div>
       </section>
     </ViewTransition>

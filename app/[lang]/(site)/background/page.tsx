@@ -53,14 +53,14 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
       exit={{ 'page-forward': 'page-forward', 'page-back': 'page-back', default: 'none' }}
       default="none"
     >
-      <header className="bg-sand pt-28 pb-14 sm:pt-36 sm:pb-20">
+      <header className="bg-shell pt-28 pb-14 sm:pt-36 sm:pb-20">
         <div className="shell">
           <Link
             href={localePath(lang, '/#out-migration')}
             transitionTypes={['page-back']}
             // Negative margin then padding: optically on the same line as the
             // heading block below, but a 44px target for a thumb.
-            className="group -my-2.5 inline-flex items-center gap-2 py-2.5 font-heading text-body text-navy transition-colors hover:text-navy"
+            className="group -my-2.5 inline-flex items-center gap-2 py-2.5 text-small font-semibold text-stone transition-colors hover:text-navy"
           >
             <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-x-1 rtl:group-hover:translate-x-1">
               <Icon icon={ArrowLeft01Icon} size={17} directional />
@@ -73,7 +73,7 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
               as="h1"
               immediate
               delay={0.08}
-              className="max-w-[14ch] font-display text-display-1"
+              className="max-w-[14ch] font-display text-display-2 font-bold"
             >
               {t.background.title}
             </SplitHeading>
@@ -86,7 +86,7 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
 
       {/* ------------------------------------------------- settlement history */}
       <section className="shell py-16 sm:py-24">
-        <h2 className="font-display text-display-3">{t.background.settlementTitle}</h2>
+        <h2 className="font-display text-display-3 font-bold">{t.background.settlementTitle}</h2>
         <p className="mt-5 max-w-[62ch] text-lead text-slate">{t.background.settlementBody}</p>
 
         {/* Nine entries never fit legibly across a page, so they keep a
@@ -97,8 +97,8 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
             {timeline.map((event) => (
               <li key={event.year} data-reveal="up" className="timeline-item">
                 <span aria-hidden className="timeline-dot" />
-                <p className="font-heading text-display-3 text-navy tabular-nums">{event.year}</p>
-                <p className="mt-2 text-body text-ink">{event.text}</p>
+                <p className="font-heading text-title text-navy tabular-nums">{event.year}</p>
+                <p className="mt-2 text-small text-stone">{event.text}</p>
               </li>
             ))}
           </ol>
@@ -106,9 +106,9 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
       </section>
 
       {/* ----------------------------------------------- registered vs resident */}
-      <section className="bg-sand py-16 sm:py-24">
+      <section className="bg-shell py-16 sm:py-24">
         <div className="shell">
-          <h2 className="font-display text-display-3">{t.background.ledgerTitle}</h2>
+          <h2 className="font-display text-display-3 font-bold">{t.background.ledgerTitle}</h2>
           <p className="mt-5 max-w-[62ch] text-lead text-slate">{t.background.ledgerBody}</p>
 
           {/* The matched pair the home page used to carry: both columns open on
@@ -130,11 +130,11 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
           {/* First person. The site is published by the council, so writing
               about "what the council proposes" made the publisher sound like a
               third party being reported on. */}
-          <h2 className="max-w-[30ch] font-heading text-display-3 text-navy">{t.background.closing}</h2>
+          <h2 className="max-w-[30ch] font-heading text-title text-ink">{t.background.closing}</h2>
           <Link
             href={localePath(lang, `/goals/${goals[0]!.slug}`)}
             transitionTypes={['page-forward']}
-            className="group mt-6 inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3.5 font-heading text-body text-white transition-colors hover:bg-navy-deep"
+            className="group mt-6 inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3.5 font-heading text-small text-white transition-colors hover:bg-navy-deep"
           >
             <Icon icon={Comment01Icon} size={17} />
             {t.home.startWithGoalOne}

@@ -38,7 +38,7 @@ export function PlanComment() {
     useCommentDraft(OVERALL_ID)
 
   return (
-    <div className="rounded-3xl bg-white p-6 text-ink sm:p-8">
+    <div className="rounded-3xl border border-hairline bg-white p-6 sm:p-7">
       {/* The heading names the field rather than a hidden `label` repeating it,
           so a screen reader hears the same words a reader sees.
 
@@ -65,7 +65,7 @@ export function PlanComment() {
         placeholder={t.planComment.placeholder}
         aria-labelledby={`${fieldId}-title`}
         aria-describedby={`${fieldId}-state`}
-        className="mt-4 w-full resize-y rounded-xl border border-[var(--control-edge)] bg-white px-4 py-3 text-body text-ink placeholder:text-mist focus:border-navy focus:bg-white focus:outline-none"
+        className="mt-4 w-full resize-y rounded-2xl border border-hairline bg-shell px-4 py-3 text-small text-ink placeholder:text-mist focus:border-navy focus:bg-white focus:outline-none"
       />
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -112,7 +112,7 @@ export function PlanComment() {
             type="button"
             onClick={post}
             disabled={!canPost}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-navy px-6 py-2 font-heading text-body text-white transition-colors hover:bg-navy-deep disabled:cursor-default disabled:bg-hairline disabled:text-mist"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2 text-small font-bold text-white transition-colors hover:bg-navy-deep disabled:cursor-default disabled:bg-hairline disabled:text-mist"
           >
             <Icon icon={SentIcon} size={15} />
             {posted ? t.control.update : t.control.post}
