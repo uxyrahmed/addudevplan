@@ -183,7 +183,7 @@ export function SiteHeader() {
       // Opaque rather than translucent-and-blurred: a backdrop-filter on a
       // fixed bar is re-filtered on every scroll frame, and at 90% white it was
       // buying almost no visible difference for that cost.
-      className={`fixed inset-x-0 top-0 z-[110] transition-[background-color,box-shadow] duration-300 ${
+      className={`site-header fixed inset-x-0 top-0 z-[110] transition-[background-color,box-shadow] duration-300 ${
         solid ? 'bg-paper shadow-[0_1px_0_0_var(--color-hairline)]' : 'bg-transparent'
       }`}
     >

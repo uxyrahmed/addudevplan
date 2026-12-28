@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type CSSProperties } from 'react'
 import ThumbsUpIcon from '@hugeicons/core-free-icons/ThumbsUpIcon'
 import ThumbsDownIcon from '@hugeicons/core-free-icons/ThumbsDownIcon'
 import Comment01Icon from '@hugeicons/core-free-icons/Comment01Icon'
@@ -72,7 +72,7 @@ export function FeedbackControl({ id, subject, accent }: Props) {
       <div className="flex flex-wrap items-center gap-1.5">
         {REACTION_VALUES.map((r) => {
           const active = entry?.reaction === r
-          const { color } = REACTION_META[r]
+          const { color, ink } = REACTION_META[r]
           return (
             <button
               key={r}
@@ -83,12 +83,12 @@ export function FeedbackControl({ id, subject, accent }: Props) {
                 label: reactionWords(t, r).label,
                 subject,
               })}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-200"
-              style={{
-                borderColor: active ? color : 'var(--color-hairline)',
-                background: active ? color : 'transparent',
-                color: active ? '#fff' : 'var(--color-stone)',
-              }}
+              // The colours go down as properties and the stylesheet decides which
+              // applies. Written here as the finished styles they outranked every
+              // hover rule, so the two most pressed buttons on the site were the
+              // only ones on it that did not answer the pointer.
+              className="reaction inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-200"
+              style={{ '--reaction': color, '--reaction-ink': ink } as CSSProperties}
             >
               <Icon icon={REACTION_ICON[r]} size={18} />
             </button>

@@ -35,7 +35,7 @@ export function GoalDock({
   const Frame = label ? 'nav' : 'div'
 
   return (
-    <Frame aria-label={label} className={`goal-dock ${className}`}>
+    <Frame aria-label={label} className={`screen-only goal-dock ${className}`}>
       <ul className="goal-dock__set">
         {localizedGoals(locale).map((goal) => {
           const name = fill(t.goal.metaTitle, { number: goal.number, title: goal.title })

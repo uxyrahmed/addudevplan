@@ -90,9 +90,17 @@ export function StatCounter({ value, className = '' }: { value: string; classNam
           })
         }, el)
 
-        cleanup = () => {
+        // Paper is read all at once. A figure still waiting for its turn when the
+        // reader presses Print would go onto the page as a zero.
+        const settle = () => {
           ctx.kill(false)
           el.textContent = value
+        }
+        window.addEventListener('beforeprint', settle)
+
+        cleanup = () => {
+          window.removeEventListener('beforeprint', settle)
+          settle()
         }
       })
       .catch(() => {})

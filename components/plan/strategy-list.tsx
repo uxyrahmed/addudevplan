@@ -56,7 +56,7 @@ export function StrategyList({ goal, children }: { goal: Goal; children?: ReactN
             printed "responded to 0 of 12 · 0%", then flipped to the real figures
             a commit later. The layout is identical either way, so nothing moves;
             only the numbers arrive. */}
-        <div className="goal-progress rounded-3xl border border-hairline bg-white p-5 sm:p-6" data-reveal="fade">
+        <div className="screen-only goal-progress rounded-3xl border border-hairline bg-white p-5 sm:p-6" data-reveal="fade">
           <div className="flex items-baseline justify-between gap-4">
             <p className="text-small font-semibold text-ink" aria-busy={!ready}>
               {fillNodes(t.strategies.responded, {

@@ -50,7 +50,7 @@ export function MigrationChart({ data, locale }: { data: LocalizedPlan['migratio
         <span className="font-body text-micro tracking-[0.1em] text-stone uppercase">
           {t.chart.nationalShare}
         </span>
-        <span className="font-body text-micro tracking-[0.1em] text-stone uppercase">
+        <span className="font-body text-micro tracking-[0.1em] whitespace-nowrap text-stone uppercase">
           {t.chart.nationalShareYears}
         </span>
       </figcaption>
@@ -78,7 +78,7 @@ export function MigrationChart({ data, locale }: { data: LocalizedPlan['migratio
             i % 2 === 0 || year === last ? (
               <span
                 key={year}
-                className={`share-chart__year ${year !== first && year !== last && (along(year) < 15 || along(year) > 85) ? 'max-sm:hidden' : ''}`}
+                className={`share-chart__year ${year !== first && year !== last && (along(year) < 15 || along(year) > 85) ? 'max-sm:hidden print:hidden' : ''}`}
                 style={{ left: `${along(year)}%` }}
               >
                 {year}

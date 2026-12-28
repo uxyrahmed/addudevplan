@@ -62,7 +62,7 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
           in it. */}
       <header
         data-dark-hero
-        className="relative isolate overflow-hidden bg-navy pt-24 pb-60 text-white sm:pt-32 sm:pb-52"
+        className="record relative isolate overflow-hidden bg-navy pt-24 pb-60 text-white sm:pt-32 sm:pb-52"
       >
         <AtollShadow className="record-atoll" />
 
@@ -72,7 +72,7 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
             transitionTypes={['page-back']}
             // Negative margin then padding: optically on the same line as the
             // heading block below, but a 44px target for a thumb.
-            className="group -my-2.5 inline-flex items-center gap-2 py-2.5 text-small font-semibold text-white/80 transition-colors hover:text-white"
+            className="screen-only group -my-2.5 inline-flex items-center gap-2 py-2.5 text-small font-semibold text-white/80 transition-colors hover:text-white"
           >
             <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-x-1 rtl:group-hover:translate-x-1">
               <Icon icon={ArrowLeft01Icon} size={17} directional />
@@ -138,7 +138,7 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
           {/* The matched pair the home page used to carry: both columns open on
               the same header rule, and the chart stretches so the two end on
               the same line rather than missing each other by 200-odd pixels. */}
-          <div className="mt-12 grid gap-14 lg:grid-cols-2 lg:gap-16 xl:gap-20">
+          <div className="ledger-pair mt-12 grid gap-14 lg:grid-cols-2 lg:gap-16 xl:gap-20 print:mt-8 print:grid-cols-2 print:gap-8">
             <PopulationLedger locale={lang} />
             <MigrationChart data={migration} locale={lang} />
           </div>
@@ -159,7 +159,7 @@ export default async function BackgroundPage({ params }: PageProps<'/[lang]'>) {
             <Link
               href={localePath(lang, `/goals/${goals[0]!.slug}`)}
               transitionTypes={['page-forward']}
-              className="group mt-8 inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3.5 font-heading text-small text-white transition-colors hover:bg-navy-deep"
+              className="screen-only group mt-8 inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3.5 font-heading text-small text-white transition-colors hover:bg-navy-deep"
             >
               <Icon icon={Comment01Icon} size={17} />
               {t.home.startWithGoalOne}

@@ -72,7 +72,7 @@ export function Hero({ children }: { children?: ReactNode }) {
   }, [])
 
   return (
-    <section ref={root} data-dark-hero className="relative isolate overflow-hidden bg-navy">
+    <section ref={root} data-dark-hero className="hero relative isolate overflow-hidden bg-navy">
       <div className="absolute inset-0 -z-10">
         <div data-hero-image className="hero-photo">
           <div className="hero-glide">
@@ -116,7 +116,7 @@ export function Hero({ children }: { children?: ReactNode }) {
           {plan.period}
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-4">
+        <div className="screen-only mt-9 flex flex-wrap items-center gap-x-3 gap-y-4">
           <Link
             data-hero-cta
             data-enter=""
@@ -135,7 +135,7 @@ export function Hero({ children }: { children?: ReactNode }) {
             data-enter=""
             // No inset on a phone, where it has a line of its own and has to
             // start where the title and the button above it start.
-            className="inline-flex items-center gap-2.5 rounded-full py-3.5 text-small text-white/75 transition-colors hover:text-white sm:px-4"
+            className="inline-flex items-center gap-2.5 rounded-full py-3.5 text-small text-white/90 transition-colors hover:text-white sm:px-4"
           >
             <span className="grid h-8 w-8 animate-bounce place-items-center rounded-full border border-white/35 motion-reduce:animate-none">
               <Icon icon={ArrowDown01Icon} size={16} />

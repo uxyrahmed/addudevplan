@@ -193,7 +193,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
                 <Link
                   href={localePath(lang, '/background')}
                   transitionTypes={['page-forward']}
-                  className="group mt-6 inline-flex items-center gap-3 rounded-full border border-hairline bg-white px-5 py-3 text-small font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
+                  className="screen-only group mt-6 inline-flex items-center gap-3 rounded-full border border-hairline bg-white px-5 py-3 text-small font-semibold text-navy transition-colors hover:border-navy hover:bg-navy hover:text-white"
                 >
                   {t.home.backgroundLink}
                   <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
@@ -361,7 +361,7 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
               <Link
                 href={localePath(lang, `/goals/${goals[0]!.slug}`)}
                 transitionTypes={['page-forward']}
-                className="group mt-9 inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3.5 font-heading text-small text-white transition-colors hover:bg-navy-deep"
+                className="screen-only group mt-9 inline-flex items-center gap-2.5 rounded-full bg-navy px-6 py-3.5 font-heading text-small text-white transition-colors hover:bg-navy-deep"
               >
                 <Icon icon={Comment01Icon} size={17} />
                 {t.home.startWithGoalOne}

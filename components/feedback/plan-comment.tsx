@@ -38,7 +38,7 @@ export function PlanComment() {
     useCommentDraft(OVERALL_ID)
 
   return (
-    <div className="rounded-3xl border border-hairline bg-white p-6 sm:p-7">
+    <div className="screen-only rounded-3xl border border-hairline bg-white p-6 sm:p-7">
       {/* The heading names the field rather than a hidden `label` repeating it,
           so a screen reader hears the same words a reader sees.
 

@@ -103,7 +103,7 @@ export default async function GoalPage(props: PageProps<'/[lang]/goals/[slug]'>)
               // Negative margin then padding: the text stays optically on the
               // same line as the eyebrow opposite it, but the tap target grows
               // from 24px to 44px for a thumb.
-              className="group -my-2.5 inline-flex items-center gap-2 py-2.5 text-small font-semibold text-slate transition-colors hover:text-navy"
+              className="screen-only group -my-2.5 inline-flex items-center gap-2 py-2.5 text-small font-semibold text-slate transition-colors hover:text-navy"
             >
               <span className="transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-x-1 rtl:group-hover:translate-x-1">
                 <Icon icon={ArrowLeft01Icon} size={17} directional />
@@ -131,7 +131,7 @@ export default async function GoalPage(props: PageProps<'/[lang]/goals/[slug]'>)
 
       {/* ------------------------------------------------------ why it matters */}
       <section className="shell py-14 sm:py-20" style={tint(goal)}>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-24">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-24 print:block">
           <div>
             {/* No heading over the summary. It used to carry "why this
                 matters", which named what the paragraph underneath was already
@@ -146,12 +146,12 @@ export default async function GoalPage(props: PageProps<'/[lang]/goals/[slug]'>)
           </div>
 
           {goal.stats.length ? (
-            <div className="lg:border-s lg:border-hairline lg:ps-10">
+            <div className="lg:border-s lg:border-hairline lg:ps-10 print:mt-7">
               <h2 className="font-heading text-title text-ink">{t.goal.whereWeAreToday}</h2>
               {/* Two across on a tablet, where one column of five left the right
                   half of the page empty. */}
               <dl
-                className="mt-7 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-1"
+                className="mt-7 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-1 print:mt-4 print:grid-cols-3 print:gap-x-6 print:gap-y-4"
                 data-reveal-stagger="0.08"
               >
                 {goal.stats.map((stat, i) => {
@@ -204,7 +204,7 @@ export default async function GoalPage(props: PageProps<'/[lang]/goals/[slug]'>)
       {goal.targets.length ? (
         <section className="bg-shell py-16 sm:py-24" style={tint(goal)}>
           <div className="shell">
-            <div className="flex items-center gap-3.5">
+            <div className="goal-targets__head flex items-center gap-3.5">
               <span
                 className="grid h-12 w-12 place-items-center rounded-full"
                 style={{ background: `${goal.color}1F`, color: goal.textColor }}
@@ -217,7 +217,7 @@ export default async function GoalPage(props: PageProps<'/[lang]/goals/[slug]'>)
             {/* The goals have three, four or six. Threes fill rows of three;
                 four of them in rows of three left one alone on the last. */}
             <ol
-              className={`mt-10 grid gap-4 sm:grid-cols-2 ${
+              className={`goal-targets mt-10 grid gap-4 sm:grid-cols-2 print:mt-6 print:gap-3 ${
                 goal.targets.length % 3 === 0 ? 'xl:grid-cols-3' : ''
               }`}
               data-reveal-stagger="0.08"
@@ -226,7 +226,7 @@ export default async function GoalPage(props: PageProps<'/[lang]/goals/[slug]'>)
                 <li
                   key={target.id}
                   data-reveal="up"
-                  className="goal-wash rounded-3xl border border-hairline p-6 sm:p-7"
+                  className="goal-wash rounded-3xl border border-hairline p-6 sm:p-7 print:p-5"
                 >
                   <p
                     className="font-heading text-small tracking-wide tabular-nums"
@@ -271,7 +271,7 @@ export default async function GoalPage(props: PageProps<'/[lang]/goals/[slug]'>)
       {neighbours && (neighbours.prev || neighbours.next) ? (
         <nav
           aria-label={t.goal.otherGoalsLabel}
-          className="border-t border-hairline bg-shell py-12 sm:py-16"
+          className="screen-only border-t border-hairline bg-shell py-12 sm:py-16"
         >
           {/* The way on and the way back, with all twelve between them. Reading
               the plan in order is one tap; so is any goal in it. */}

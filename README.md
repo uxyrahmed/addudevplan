@@ -38,6 +38,9 @@ This repo tracks a Next.js version with breaking changes from older releases —
 relevant guide in `node_modules/next/dist/docs/` before writing new code. See
 [AGENTS.md](AGENTS.md).
 
+How the site looks, and the rules that keep it looking that way, is in
+[DESIGN.md](DESIGN.md). Read it before changing anything a reader sees.
+
 ## Layout
 
 | Path | What lives there |

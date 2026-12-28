@@ -98,7 +98,7 @@ export function PopulationLedger({ locale }: { locale: Locale }) {
         {MEASURED_POPULATION.map((row) => (
           <li
             key={row.year}
-            className="grid grid-cols-[3.75rem_minmax(0,1fr)_3.5rem] items-center gap-x-4 border-t border-hairline py-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4rem]"
+            className="grid grid-cols-[3.75rem_minmax(0,1fr)_3.5rem] items-center gap-x-4 border-t border-hairline py-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_4rem] print:py-1.5"
             data-reveal="up"
           >
             {/* Year, bar and count on one line. The bar used to have a line of

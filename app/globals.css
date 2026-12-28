@@ -846,33 +846,39 @@ html[data-anim] [data-enter][data-entered] {
   display: flex;
   gap: 0;
   min-width: min-content;
-  /* Room for the top half of a dot, which this scroller would otherwise clip. */
-  padding-top: 0.5rem;
 }
 /* The same line and node the pillars and the strategies hang on. This is where
-   that line comes from. */
+   that line comes from. Both are drawn inside the entry's own box: hung across
+   its top edge, half of every dot was cut off by the scroller, and on paper it
+   was left behind at the foot of the page before. */
 .timeline-item {
   position: relative;
   flex: 0 0 auto;
   /* Wide enough for two or three words a line rather than one. */
   inline-size: 15rem;
   padding-inline-end: 2.25rem;
-  border-block-start: 2px solid color-mix(in oklab, var(--color-navy) 32%, white);
-  padding-block-start: 1.75rem;
+  padding-block-start: 2.25rem;
   scroll-snap-align: start;
 }
 .timeline-item:last-child {
   padding-inline-end: 0;
 }
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(0.4375rem - 1px);
+  inset-inline: 0;
+  height: 2px;
+  background: color-mix(in oklab, var(--color-navy) 32%, white);
+}
 .timeline-dot {
   position: absolute;
-  inset-block-start: -1px;
+  inset-block-start: 0;
   inset-inline-start: 0;
   block-size: 0.875rem;
   inline-size: 0.875rem;
   border-radius: 999px;
   background: var(--color-navy);
-  translate: 0 -50%;
 }
 
 @media (min-width: 64rem) {
@@ -1014,6 +1020,12 @@ html[data-anim] [data-reveal='sweep'] {
   display: grid;
   grid-template-columns: repeat(var(--dock-columns, 6), max-content);
   gap: 0.625rem;
+}
+/* Six across is 314px of badges, and the narrowest phones have 280 to give. */
+@media (max-width: 22rem) {
+  .goal-dock__set {
+    grid-template-columns: repeat(4, max-content);
+  }
 }
 .goal-dock__goal {
   display: block;
@@ -1281,6 +1293,25 @@ html[data-anim] [data-reveal='sweep'] {
 }
 .goal-progress__mark[data-done] {
   background: var(--goal-ink);
+}
+
+/* The two answers an action takes. Each is plain until it is given, and shows
+   its own colour under the pointer before it is. */
+.reaction {
+  border-color: var(--color-hairline);
+  color: var(--color-stone);
+}
+.reaction[aria-pressed='true'] {
+  border-color: var(--reaction);
+  background: var(--reaction);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .reaction[aria-pressed='false']:hover {
+    border-color: var(--reaction);
+    background: color-mix(in oklab, var(--reaction) 9%, white);
+    color: var(--reaction-ink);
+  }
 }
 
 /* The strategies.
@@ -1877,6 +1908,27 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;
+    transition: none !important;
+  }
+
+  /* The same for what the script holds back rather than the stylesheet. The PDF
+     is made with motion turned off and never meets these. A resident who presses
+     Print does: every heading they had not scrolled to was still parked under
+     its mask and printed as a gap, and the map had neither its road nor its
+     numbers. The counting figures are the one part of this a stylesheet cannot
+     reach; `stat-counter.tsx` sees to those. */
+  .split-line,
+  .hero .hero-photo,
+  [data-stop] {
+    transform: none !important;
+  }
+  [data-stop],
+  [data-end],
+  [data-depth] {
+    opacity: 1 !important;
+  }
+  [data-road] {
+    stroke-dasharray: none !important;
   }
 
   /* Colour is content here: the goal plates, the navy cover, the pillar marks.
@@ -1893,8 +1945,12 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
   }
 
   /* Anything fixed to the viewport, which paper does not have. A fixed header
-     prints once, over the top of the first page, and then haunts nothing. */
-  header,
+     prints once, over the top of the first page, and then haunts nothing.
+
+     The site's own header, by name. This used to say `header`, and the block
+     that opens a goal is one too: every goal was printed without its badge, its
+     title or its number, starting at the first line of its summary. */
+  .site-header,
   .scroll-rail,
   .basket-launcher,
   .panel-sheet,
@@ -1902,12 +1958,114 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
     display: none !important;
   }
 
-  /* The consultation device itself. The reaction buttons and the comment box
-     under every action are the point of the site and meaningless on paper. The
-     prose around them stays: what the plan says does not change with the
-     medium, only what you can do about it here. */
-  .feedback-control {
+  /* Anything that is there to be pressed. The reaction buttons and the comment
+     boxes are the point of the site and meaningless on paper, and so are the
+     ways from one page of it to the next. The prose around them stays: what the
+     plan says does not change with the medium, only what you can do about it
+     here. */
+  .feedback-control,
+  .screen-only {
     display: none !important;
+  }
+
+  /* The directory and the imprint are printed once, after the home page. Every
+     page of the site ends on them, and bound into one file that was the same
+     half page fourteen times. */
+  main:has(> header) ~ footer {
+    display: none !important;
+  }
+
+  /* The cover: a sheet to itself, out to the edge of the paper, framed as it is
+     on a phone because that is the shape paper is. */
+  @page cover {
+    margin: 0;
+  }
+  .hero {
+    page: cover;
+  }
+  .hero > .shell {
+    display: block;
+    height: 296mm;
+    min-height: 0;
+    padding: 196mm 16mm 0;
+  }
+  .hero-title {
+    font-size: 5rem;
+  }
+  .hero .hero-photo {
+    --bird-x: 52%;
+    --frame: 190%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    mask-image: linear-gradient(#000 66%, transparent 85%);
+  }
+  .hero .hero-veil {
+    --veil-x: 50%;
+    --veil-y: 88mm;
+    mask-image: radial-gradient(
+      ellipse 88% 30% at var(--veil-x) var(--veil-y),
+      rgb(0 0 0 / 0.12) 0%,
+      rgb(0 0 0 / 0.3) 45%,
+      #000 100%
+    );
+  }
+  .hero .hero-depth {
+    background: linear-gradient(
+      to top,
+      var(--color-navy) 28%,
+      color-mix(in oklab, var(--color-navy) 82%, transparent) 40%,
+      color-mix(in oklab, var(--color-navy) 24%, transparent) 58%,
+      transparent 74%
+    );
+  }
+  /* The edge of the sheet is where this water ends. */
+  .hero + .reef {
+    display: none;
+  }
+
+  /* Everywhere else the reef prints as a still line, kept with the water it
+     closes. */
+  .reef {
+    --reef-depth: 16mm;
+    /* A little past the water it closes, on every side. Paper rounds each edge
+       its own way, and the water showed round the outside of the line. */
+    height: calc(var(--reef-depth) + 3px);
+    margin-block: calc(var(--reef-depth) * -1) -3px;
+    break-before: avoid-page;
+    break-inside: avoid-page;
+  }
+  .reef[data-into='paper'] {
+    margin-inline: -2px;
+  }
+  .goal-sea,
+  .record {
+    padding-block: 7mm 27mm !important;
+    break-inside: avoid-page;
+  }
+  .goal-sea .shell > :last-child {
+    margin-block-start: 5mm;
+  }
+  main > .reef + section {
+    padding-block-start: 5mm !important;
+  }
+  /* The end of a goal is the end of a sheet. Space kept under it could only be
+     printed as a blank one. */
+  main:has(> header) > section:last-of-type {
+    padding-block-end: 0 !important;
+  }
+  .goal-sea__mark {
+    inset-block-end: -30mm;
+    width: 62mm;
+    animation: none;
+  }
+  .record-atoll {
+    inset-block-end: -12mm;
+    inset-inline-end: 0;
+    width: 88mm;
+  }
+  .share-chart__tick,
+  .share-chart__year {
+    font-size: 0.6875rem;
   }
 
   /* The settlement timeline, unrolled.
@@ -1928,12 +2086,14 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
   }
 
   .timeline-track {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     min-width: 0;
     row-gap: 1.5rem;
   }
 
   .timeline-item {
+    inline-size: auto;
     break-inside: avoid-page;
   }
 
@@ -1942,6 +2102,19 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
      towards a hundred and twenty pages, most of the added ones blank. */
   main > section {
     padding-block: 10mm !important;
+  }
+  /* Room for the reef that laps over the foot of it. */
+  main > section:has(+ .reef) {
+    padding-block-end: 26mm !important;
+  }
+  main > section.hero:has(+ .reef) {
+    padding-block: 0 !important;
+  }
+  #vision {
+    break-inside: avoid-page;
+  }
+  footer > .shell {
+    padding-block: 10mm;
   }
 
   /* The cover photograph stays. It was the first suspect when the file came to
@@ -1959,10 +2132,31 @@ html[data-anim][dir='rtl'] [data-reveal='measure'] {
   }
 
   li,
+  dl > div,
   figure,
   blockquote,
   .goal-card {
     break-inside: avoid-page;
+  }
+  .goal-strategies,
+  .goal-targets,
+  .goal-grid,
+  .ledger-pair {
+    break-before: avoid-page;
+  }
+  .goal-targets__head {
+    break-after: avoid-page;
+  }
+  .ledger-pair,
+  h2 {
+    break-inside: avoid-page;
+  }
+
+  /* A pillar is a heading and nothing else. Told not to let go of what follows
+     it, each one held on to the next, and the five of them and the section after
+     went over the page together. */
+  .pillar h3 {
+    break-after: auto;
   }
 
   p {

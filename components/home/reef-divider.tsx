@@ -15,7 +15,7 @@ const GROUND = {
  * line. Navy is water, and so is the wash of colour at the head of a goal page;
  * paper, the section tint and sand are land, and land meets land on a plain
  * edge. So the reef closes the hero, opens and closes the vision, and runs
- * under every goal's title, and it is nowhere else.
+ * under the title of every other page, and it is nowhere else.
  *
  * It overlaps the section above it and is filled with the ground of the one
  * below, so `into` names what it is running into.
@@ -27,7 +27,12 @@ const GROUND = {
  */
 export function ReefDivider({ into = 'paper' }: { into?: keyof typeof GROUND }) {
   return (
-    <div aria-hidden className="reef" style={{ ['--reef-ground' as string]: GROUND[into] }}>
+    <div
+      aria-hidden
+      data-into={into}
+      className="reef"
+      style={{ ['--reef-ground' as string]: GROUND[into] }}
+    >
       {REEF_SWELLS.map((swell) => (
         <svg
           key={swell.id}
