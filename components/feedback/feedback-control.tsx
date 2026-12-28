@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import ThumbsUpIcon from '@hugeicons/core-free-icons/ThumbsUpIcon'
 import ThumbsDownIcon from '@hugeicons/core-free-icons/ThumbsDownIcon'
 import Comment01Icon from '@hugeicons/core-free-icons/Comment01Icon'
@@ -35,6 +35,8 @@ type Props = {
   /** What the visitor is responding to, used for the accessible names. */
   subject: string
   accent: string
+  /** The action itself, set on the same line as its controls once there is room. */
+  children: ReactNode
 }
 
 /**
@@ -47,7 +49,7 @@ type Props = {
  * in front of the council. So the comment is posted deliberately, with a button
  * and with ⌘/Ctrl+Enter, and until it is posted the field says so.
  */
-export function FeedbackControl({ id, subject, accent }: Props) {
+export function FeedbackControl({ id, subject, accent, children }: Props) {
   const { t } = useLocale()
   const { feedback, setReaction } = useFeedback()
   const entry = feedback[id]
@@ -66,10 +68,12 @@ export function FeedbackControl({ id, subject, accent }: Props) {
   const showComment = open ?? Boolean(posted)
 
   return (
-    // Named so the print rules can take the device out: on paper there is
+    // `feedback-control` marks the two parts print takes out: on paper there is
     // nothing to tap, and a row of dead buttons under every action is noise.
-    <div className="feedback-control mt-3">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div>
+      <div className="flex flex-col gap-x-8 gap-y-3 md:flex-row md:items-center md:justify-between">
+        {children}
+      <div className="feedback-control flex shrink-0 items-center gap-2">
         {REACTION_VALUES.map((r) => {
           const active = entry?.reaction === r
           const { color } = REACTION_META[r]
@@ -83,14 +87,14 @@ export function FeedbackControl({ id, subject, accent }: Props) {
                 label: reactionWords(t, r).label,
                 subject,
               })}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors duration-200"
+              className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border transition-colors duration-200"
               style={{
-                borderColor: active ? color : 'var(--color-hairline)',
+                borderColor: active ? color : 'var(--control-edge)',
                 background: active ? color : 'transparent',
-                color: active ? '#fff' : 'var(--color-stone)',
+                color: active ? '#fff' : 'var(--color-ink)',
               }}
             >
-              <Icon icon={REACTION_ICON[r]} size={18} />
+              <Icon icon={REACTION_ICON[r]} size={20} />
             </button>
           )
         })}
@@ -109,9 +113,9 @@ export function FeedbackControl({ id, subject, accent }: Props) {
           aria-label={`${fill(posted ? t.control.editCommentAria : t.control.addCommentAria, {
             subject,
           })}${unposted ? t.control.notPostedSuffix : ''}`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-hairline px-4 py-2 text-small font-semibold text-stone transition-colors hover:border-navy hover:text-navy"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--control-edge)] px-5 py-2 font-heading text-small text-ink transition-colors hover:border-navy hover:text-navy"
         >
-          <Icon icon={Comment01Icon} size={15} />
+          <Icon icon={Comment01Icon} size={18} />
           <span>{posted ? t.control.commentAdded : t.control.comment}</span>
           {unposted ? (
             /* A draft that has not been posted, so it is still visible once the
@@ -123,11 +127,12 @@ export function FeedbackControl({ id, subject, accent }: Props) {
           ) : null}
         </button>
       </div>
+      </div>
 
       {/* A CSS grid row that eases from 0fr to 1fr. A goal page renders up to
           48 of these, so the disclosure is plain CSS rather than 48 mounted
           animation components. */}
-      <div className="collapse-row" data-open={showComment ? '' : undefined}>
+      <div className="feedback-control collapse-row" data-open={showComment ? '' : undefined}>
         <div className="min-h-0 overflow-hidden">
           <label htmlFor={fieldId} className="sr-only">
             {fill(t.control.yourCommentOn, { subject })}
@@ -149,7 +154,7 @@ export function FeedbackControl({ id, subject, accent }: Props) {
             tabIndex={showComment ? undefined : -1}
             aria-hidden={showComment ? undefined : true}
             aria-describedby={`${fieldId}-state`}
-            className="mt-2.5 w-full resize-y rounded-2xl border border-hairline bg-shell px-4 py-3 text-small text-ink placeholder:text-mist focus:border-navy focus:bg-white focus:outline-none"
+            className="mt-2.5 w-full resize-y rounded-xl border border-[var(--control-edge)] bg-white px-4 py-3 text-small text-ink placeholder:text-mist focus:border-navy focus:bg-white focus:outline-none"
           />
 
           <div className="mt-2 mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

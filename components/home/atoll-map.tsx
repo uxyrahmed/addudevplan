@@ -73,12 +73,12 @@ const AIRPORT = { x: 554, y: 704, r: 17, label: { x: 648, y: 686 } } as const
 const NORTH_ARROW = { x: 92, top: 682, bottom: 776 } as const
 
 /**
- * Keeps dark text readable where it crosses imagery: a white stroke painted
- * under the glyph fill.
+ * Keeps the names readable where they cross imagery: a stroke of the field's
+ * own deep blue painted under white glyphs.
  */
 const HALO = {
-  stroke: 'white',
-  strokeWidth: 5,
+  stroke: 'var(--color-navy-deep)',
+  strokeWidth: 7,
   strokeLinejoin: 'round',
   paintOrder: 'stroke',
 } as const
@@ -254,7 +254,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
               x={AIRPORT.label.x}
               y={AIRPORT.label.y}
               dominantBaseline="central"
-              fill="var(--color-ink)"
+              fill="white"
               fontSize="25"
               className="hidden font-heading sm:block"
               {...HALO}
@@ -267,8 +267,8 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
           <g
             aria-hidden
             className="font-heading"
-            fill="var(--color-stone)"
-            stroke="var(--color-stone)"
+            fill="white"
+            stroke="white"
           >
             <text
               x={NORTH_ARROW.x}
@@ -338,7 +338,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
                 x={x + LABELS[i].dx}
                 y={y + LABELS[i].dy}
                 textAnchor={LABELS[i].anchor}
-                fill="var(--color-ink)"
+                fill="white"
                 fontSize="25"
                 {...HALO}
               >
@@ -349,7 +349,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
         </svg>
       </div>
 
-      <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-hairline pt-4 text-small text-stone">
+      <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 text-body text-white">
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden
@@ -360,7 +360,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden
-            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-navy text-[10px] font-bold text-white"
+            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white ring-2 ring-white"
           >
             1
           </span>
@@ -369,7 +369,7 @@ export function AtollMap({ islands, gan }: { islands: string[]; gan: string }) {
         <span className="inline-flex items-center gap-2">
           <span
             aria-hidden
-            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-navy text-white"
+            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-navy text-white ring-2 ring-white"
           >
             <Icon icon={AirplaneTakeOff01Icon} size={13} weight={1.8} />
           </span>

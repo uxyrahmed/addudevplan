@@ -22,7 +22,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const href = (path: string) => localePath(locale, path)
 
   return (
-    <footer className="border-t border-hairline bg-shell">
+    <footer className="bg-white">
       <div className="shell py-14 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_2fr] lg:gap-20">
           <div>
@@ -36,11 +36,11 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               alt={plan.author}
               width={418}
               height={356}
-              className="h-auto w-[124px]"
+              className="h-auto w-[168px]"
             />
             <div className="mt-6 leading-tight">
-              <p className="font-heading text-title text-navy">{plan.title}</p>
-              <p className="text-micro font-bold tracking-[0.12em] text-mist uppercase">
+              <p className="font-heading text-display-3 text-navy">{plan.title}</p>
+              <p className="font-heading text-title text-navy">
                 {plan.period}
               </p>
             </div>
@@ -48,16 +48,16 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
           <div className="grid gap-10 sm:grid-cols-[2fr_1fr] sm:gap-12">
             <nav aria-label={t.footer.allGoalsLabel}>
-              <h2 className="text-small font-bold text-ink">{t.footer.twelveGoals}</h2>
+              <h2 className="font-heading text-title text-navy">{t.footer.twelveGoals}</h2>
               <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
                 {goals.map((goal) => (
                   <li key={goal.slug}>
                     <Link
                       href={href(`/goals/${goal.slug}`)}
-                      className="group flex items-baseline gap-2.5 py-2 text-small text-slate transition-colors hover:text-navy"
+                      className="group flex items-baseline gap-2.5 py-2 text-body text-ink transition-colors hover:text-navy"
                     >
                       <span
-                        className="text-micro font-bold tracking-normal tabular-nums"
+                        className="font-heading tabular-nums"
                         style={{ color: goal.textColor }}
                       >
                         {String(goal.number).padStart(2, '0')}
@@ -74,12 +74,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                 on the site — a button beside the population figures — and a
                 page with one route in is a page nobody finds twice. */}
             <nav aria-label={t.footer.behindThePlan}>
-              <h2 className="text-small font-bold text-ink">{t.footer.behindThePlan}</h2>
+              <h2 className="font-heading text-title text-navy">{t.footer.behindThePlan}</h2>
               <ul className="mt-3">
                 <li>
                   <Link
                     href={href('/background')}
-                    className="block py-2 text-small text-slate transition-colors hover:text-navy hover:underline"
+                    className="block py-2 text-body text-ink transition-colors hover:text-navy hover:underline"
                   >
                     {t.footer.settlementAndPopulation}
                   </Link>
@@ -90,7 +90,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
 
         {/* Everything that is fine print, together and last. */}
-        <div className="mt-14 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-hairline pt-6 text-small text-mist">
+        <div className="mt-14 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-t border-hairline pt-6 text-body text-slate">
           <p>{fill(t.footer.imprint, { date: plan.date, author: plan.author })}</p>
           <p>{t.footer.openForConsultation}</p>
         </div>

@@ -12,7 +12,7 @@ const W = 720
  * Tall enough to fill the row it shares with the ledger.
  *
  * It used to be 340 — "shorter than it is wide by design" — which was right
- * when the chart sat under a standfirst on the home page. Beside a nine-row
+ * when the chart sat under a standfirst on the home page. Beside a twelve-row
  * ledger it left the drawing floating in the middle of its column with a
  * couple of hundred pixels of nothing above and below. Nothing about the data
  * demanded the flat aspect, and the vertical run is where this chart's whole
@@ -21,8 +21,10 @@ const W = 720
  * The type does not stretch with it — text is sized in viewBox units and the
  * box scales on width alone — so this only spreads the gridlines.
  */
-const H = 560
-const PAD = { top: 24, right: 34, bottom: 48, left: 46 }
+const H = 780
+/** Addu in the plan's navy, Male' in its orange: two dark lines read as one. */
+const LINE = ['var(--color-navy)', '#C04E14'] as const
+const PAD = { top: 24, right: 34, bottom: 48, left: 56 }
 const MAX = 45
 
 /**
@@ -108,10 +110,10 @@ export function MigrationChart({ data }: { data: LocalizedPlan['migration'] }) {
       <figcaption className="flex items-baseline justify-between border-b border-hairline pb-2.5">
         {/* "Share of the Maldives" left the reader to supply the noun, and the
             two candidates — land and people — are not the same chart. */}
-        <span className="font-body text-micro tracking-[0.1em] text-mist uppercase">
+        <span className="font-body text-small text-stone">
           {t.chart.nationalShare}
         </span>
-        <span className="font-body text-micro tracking-[0.1em] text-mist uppercase">
+        <span className="font-body text-small text-stone">
           {t.chart.nationalShareYears}
         </span>
       </figcaption>
@@ -142,7 +144,7 @@ export function MigrationChart({ data }: { data: LocalizedPlan['migration'] }) {
                 x={PAD.left - 10}
                 y={y(tick) + 4}
                 textAnchor="end"
-                className="fill-stone text-[14px]"
+                className="fill-stone text-[17px]"
               >
                 {tick}%
               </text>
@@ -156,7 +158,7 @@ export function MigrationChart({ data }: { data: LocalizedPlan['migration'] }) {
                 x={x(i, n)}
                 y={H - PAD.bottom + 20}
                 textAnchor="middle"
-                className="fill-stone text-[14px]"
+                className="fill-stone text-[17px]"
               >
                 {year}
               </text>
@@ -169,8 +171,8 @@ export function MigrationChart({ data }: { data: LocalizedPlan['migration'] }) {
                 data-line
                 d={path(s.values, n)}
                 fill="none"
-                stroke={s.color}
-                strokeWidth="2.5"
+                stroke={LINE[si]}
+                strokeWidth="5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -182,7 +184,7 @@ export function MigrationChart({ data }: { data: LocalizedPlan['migration'] }) {
                   cy={y(v)}
                   r="3.5"
                   fill="white"
-                  stroke={s.color}
+                  stroke={LINE[si]}
                   strokeWidth="2"
                 />
               ))}
@@ -191,10 +193,10 @@ export function MigrationChart({ data }: { data: LocalizedPlan['migration'] }) {
         </svg>
       </div>
 
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-small text-stone">
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2 text-body text-ink">
         {DATA.series.map((s, si) => (
           <span key={si} className="inline-flex items-center gap-2">
-            <span className="h-0.5 w-6 rounded-full" style={{ background: s.color }} />
+            <span className="h-1 w-6 rounded-full" style={{ background: LINE[si] }} />
             {s.name}
           </span>
         ))}
@@ -204,7 +206,7 @@ export function MigrationChart({ data }: { data: LocalizedPlan['migration'] }) {
           as the bars", which pointed at a graphic with no name on the page and
           asserted that the two charts mean the same thing — a reading, not a
           measurement. */}
-      <p className="mt-3.5 text-small text-stone">{t.chart.reading}</p>
+      <p className="mt-3.5 text-body text-ink">{t.chart.reading}</p>
     </figure>
   )
 }

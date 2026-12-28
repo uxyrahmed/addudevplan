@@ -1,31 +1,21 @@
-import { GoalCard } from './goal-card'
+import { GoalTile } from './goal-tile'
 import { localizedGoals } from '@/lib/plan-i18n'
 import type { Locale } from '@/lib/i18n/config'
 
 /**
- * All twelve goals.
+ * All twelve goals, edge to edge.
  *
- * A server component: with the search gone there is no state here, so the plan
- * data — the largest module in the project — has no reason to be shipped to the
- * browser at all. The cards render to HTML and nothing about this grid costs
- * anything at runtime.
+ * Six across, three, then two. Never four: the goal colours repeat every four
+ * goals, so a four-column grid would set each column in a single colour.
+ *
+ * A server component, so the plan data never reaches the browser.
  */
 export function GoalGrid({ locale }: { locale: Locale }) {
   return (
-    <ul
-      // Four columns at the top end: twelve goals make three full rows of four,
-      // and the whole set lands on one screen rather than asking the reader to
-      // scroll a wall of cards to see what the plan covers. Three at `lg` and
-      // two at `sm`, because a quarter-width card in the standard `shell` is
-      // only 288px — narrower than the same card gets on a phone.
-      className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-      data-reveal-stagger="0.035"
-    >
+    <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
       {localizedGoals(locale).map((goal) => (
-        // `contents` so the card itself is the grid item and the cards in a row
-        // stretch to a common height.
         <li key={goal.slug} className="contents">
-          <GoalCard goal={goal} locale={locale} />
+          <GoalTile goal={goal} locale={locale} />
         </li>
       ))}
     </ul>

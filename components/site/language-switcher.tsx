@@ -76,12 +76,12 @@ export function LanguageSwitcher({ current, route, light, label }: Props) {
               className={`relative inline-flex h-8 items-center rounded-full px-1.5 transition-colors after:absolute after:-inset-x-1 after:-inset-y-1.5 focus-visible:outline-offset-1 ${
                 active
                   ? `font-bold ${light ? 'text-white' : 'text-navy'}`
-                  : `font-normal ${light ? 'text-white/75 hover:text-white' : 'text-mist hover:text-navy'}`
+                  : `font-normal ${light ? 'text-white/90 hover:text-white' : 'text-mist hover:text-navy'}`
               }`}
             >
               {/* Tracking is added after the last letter too; pulling it back
                   keeps the two codes optically even about the rule. */}
-              <span lang="en" className="-mr-[0.14em] text-micro">
+              <span lang="en" className="-mr-[0.04em] font-heading text-small tracking-[0.04em]">
                 {locale.toUpperCase()}
               </span>
             </Link>

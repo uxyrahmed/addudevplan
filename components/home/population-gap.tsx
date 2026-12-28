@@ -37,24 +37,13 @@ export function PopulationRegister({ locale }: { locale: Locale }) {
     // being reported. The vision section stacks a figure over its unit the same
     // way.
     <p>
-      {/* The year the count was taken, over the count. It reads off
-          `LATEST_REGISTER` rather than naming 2025, so the stamp follows the
-          table the next time the council adds a row to it. `text-micro` carries
-          its own tracking and uppercasing, both of which globals.css drops for
-          Thaana — neither does anything to a joined script but prise it apart.
-          Two points over the token rather than the next step up the scale, which
-          is `text-small` and carries no tracking: that would have restyled the
-          English eyebrow rather than enlarged it, and taken the Thaana out of
-          the `text-micro` rule that spares it the tracking. 12px was small for a
-          script this fine — Thaana's fili are most of what distinguishes one
-          letter from the next. */}
-      <span className="mb-3 block font-body text-micro [font-size:0.875rem] text-stone uppercase tabular-nums">
+      <span className="block font-heading text-title tabular-nums">
         {fill(t.home.registerYear, { year: LATEST_REGISTER.year })}
       </span>
-      <span className="block font-display text-display-1 leading-[1.02] text-navy tabular-nums">
+      <span className="mt-1 block font-heading text-display-1 text-lime tabular-nums">
         {fmt(LATEST_REGISTER.registered)}
       </span>
-      <span className="mt-3 block max-w-[24ch] text-lead text-ink">{t.home.registerSentence}</span>
+      <span className="mt-2 block text-lead">{t.home.registerSentence}</span>
     </p>
   )
 }
@@ -86,10 +75,10 @@ export function PopulationLedger({ locale }: { locale: Locale }) {
   return (
     <div>
       <div className="flex items-baseline justify-between border-b border-hairline pb-2.5">
-        <span className="font-body text-micro tracking-[0.1em] text-mist uppercase">
+        <span className="font-body text-small text-stone">
           {t.background.ledgerYear}
         </span>
-        <span className="font-body text-micro tracking-[0.1em] text-mist uppercase">
+        <span className="font-body text-small text-stone">
           {t.background.ledgerLivingHere}
         </span>
       </div>
@@ -102,12 +91,12 @@ export function PopulationLedger({ locale }: { locale: Locale }) {
                 the right edge. */}
             <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-6">
               <p className="font-heading text-title text-navy tabular-nums">{row.year}</p>
-              <p className="text-small text-ink tabular-nums sm:text-end">{fmt(row.resident)}</p>
+              <p className="text-end font-heading text-title text-ink tabular-nums">{fmt(row.resident)}</p>
             </div>
 
             <div
               aria-hidden
-              className="relative mt-2.5 h-2"
+              className="relative mt-2 h-3"
               style={{ ['--w' as string]: pct(row.resident) }}
             >
               <span
@@ -115,7 +104,7 @@ export function PopulationLedger({ locale }: { locale: Locale }) {
                 // `[data-reveal="measure"]` in globals.css, which flips it to
                 // the right edge when the page runs right to left. A utility
                 // class would pin it to one side in both.
-                className="absolute inset-y-0 start-0 rounded-[2px] bg-navy"
+                className="absolute inset-y-0 start-0 bg-navy"
                 style={{ width: 'var(--w)' }}
                 data-reveal="measure"
               />
